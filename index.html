@@ -288,7 +288,7 @@
         <button class="ghost" id="joinRoomBtn" type="button">Odaya Katıl</button>
         <button class="ghost" id="soloModeBtn" type="button">Bot Modu</button>
       </div>
-      <div class="mp-status" id="mpStatus">Mod: Bot / Solo (İstersen 6 haneli oda kurup arkadaşını çağır)</div>
+      <div class="mp-status" id="mpStatus">Mod: Bot / Solo (Bot kurala uygun kelime yazıp saldırır)</div>
     </div>
 
     <div class="layout">
@@ -309,7 +309,7 @@
           </div>
           <div class="timer" id="timerTxt">18s</div>
           <div class="hp-box">
-            <div class="hp-top"><span id="foeLabel">RAKİP</span><span id="eHpTxt">220</span></div>
+            <div class="hp-top"><span id="foeLabel">BOT</span><span id="eHpTxt">220</span></div>
             <div class="track"><div class="bar foe" id="eHpBar"></div></div>
           </div>
         </div>
@@ -328,11 +328,11 @@
         <div class="hint-box" id="hintBox"></div>
 
         <div class="play-row">
-          <input id="wordInput" type="text" placeholder="Kurala uyan İngilizce kelime yaz (BÜYÜK/küçük fark etmez)..." disabled autocomplete="off" />
+          <input id="wordInput" type="text" placeholder="Özel isim yasak • İngilizce kelime yaz (büyük/küçük fark etmez)..." disabled autocomplete="off" />
           <button id="hitBtn" type="button" disabled>Saldır</button>
         </div>
 
-        <div class="status" id="statusBox">Maraton maç: 220 HP, 18s tur süresi. Doğru kelime rakibe hasar verir.</div>
+        <div class="status" id="statusBox">Maraton maç: 220 HP, 18s tur süresi. Özel isimler kabul edilmez; bot modunda rakip de saldırır.</div>
         <div class="used-list" id="usedList"></div>
       </div>
     </div>
@@ -346,6 +346,16 @@
       var LETTERS = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P","Q","R","S","T","V","W","Z"];
       var BANS = ["x","q","j","z","k","y","w"];
       var PALETTE = ["#df4726","#d9820b","#1f8f63","#2b6cb0","#7c3aed","#c026d3","#0f766e"];
+
+      var PROPER_NOUNS = {
+        london:1,paris:1,berlin:1,madrid:1,rome:1,tokyo:1,seoul:1,istanbul:1,ankara:1,antalya:1,
+        samsun:1,izmir:1,america:1,england:1,france:1,germany:1,spain:1,italy:1,japan:1,china:1,
+        russia:1,india:1,brazil:1,canada:1,europe:1,asia:1,africa:1,mars:1,venus:1,jupiter:1,
+        saturn:1,monday:1,tuesday:1,wednesday:1,thursday:1,friday:1,saturday:1,sunday:1,
+        january:1,february:1,march:1,april:1,may:1,june:1,july:1,august:1,september:1,october:1,
+        november:1,december:1,google:1,apple:1,microsoft:1,amazon:1,nike:1,adidas:1,ali:1,ahmet:1,
+        mehmet:1,batuhan:1,john:1,david:1,michael:1,sarah:1,emma:1,olivia:1,alex:1,max:1
+      };
 
       var FALLBACK_WORDS = {
         apple:"elma", arrow:"ok", ball:"top", bank:"banka", bear:"ayı", bird:"kuş", boat:"tekne",
@@ -363,8 +373,8 @@
         zebra:"zebra", zone:"bölge"
       };
 
-      var STORAGE_KEY = "wwd_mp_state_v1";
-      var CACHE_KEY = "wwd_mp_cache_v1";
+      var STORAGE_KEY = "wwd_mp_state_v2";
+      var CACHE_KEY = "wwd_mp_cache_v2";
       var state = { wins: 0, hintBank: 1 };
       var dictCache = {};
 
@@ -378,7 +388,8 @@
         if (cRaw) dictCache = JSON.parse(cRaw) || {};
       } catch (e) {}
 
-      var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC, timer = null, rafId = null;
+      var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC;
+      var timer = null, botTimer = null, rafId = null;
       var active = false, checking = false, spinning = false;
       var angle = 0, targetLetter = "E", banLetter = "x", matchHintLeft = 1, usedWords = {};
 
@@ -393,6 +404,15 @@
           .replace(/ı/g, "i")
           .replace(/İ/g, "i")
           .replace(/[^a-z]/g, "");
+      }
+
+      function looksLikeProperNoun(raw) {
+        var trimmed = String(raw || "").trim();
+        if (!trimmed) return false;
+        // İlk harfi büyük yazılmışsa (ör. London, Ali) özel isim say
+        if (/^[A-ZİI]/.test(trimmed)) return true;
+        var n = norm(trimmed);
+        return Boolean(PROPER_NOUNS[n]);
       }
 
       function save() {
@@ -433,40 +453,81 @@
           });
       }
 
+      function isProperEntry(entries) {
+        if (!Array.isArray(entries) || !entries.length) return false;
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          if (e && typeof e.word === "string" && /^[A-Z]/.test(e.word)) return true;
+          var meanings = e && e.meanings;
+          if (Array.isArray(meanings)) {
+            for (var m = 0; m < meanings.length; m++) {
+              var pos = String((meanings[m] && meanings[m].partOfSpeech) || "").toLowerCase();
+              if (pos.indexOf("proper") !== -1) return true;
+            }
+          }
+        }
+        return false;
+      }
+
       function verifyWord(word) {
-        if (typeof dictCache[word] === "boolean") return Promise.resolve(dictCache[word]);
+        if (PROPER_NOUNS[word]) return Promise.resolve({ valid: false, reason: "proper" });
+        if (typeof dictCache[word] === "boolean") {
+          return Promise.resolve({ valid: dictCache[word], reason: dictCache[word] ? "ok" : "not_found" });
+        }
         if (FALLBACK_WORDS[word]) {
-          dictCache[word] = true; save(); return Promise.resolve(true);
+          dictCache[word] = true; save();
+          return Promise.resolve({ valid: true, reason: "ok" });
         }
         return fetchJsonTimeout("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), 1800)
           .then(function (data) {
             if (Array.isArray(data) && data.length > 0) {
-              dictCache[word] = true; save(); return true;
+              if (isProperEntry(data)) {
+                dictCache[word] = false; save();
+                return { valid: false, reason: "proper" };
+              }
+              dictCache[word] = true; save();
+              return { valid: true, reason: "ok" };
             }
-            return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&max=1", 1800)
+            return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&md=p&max=1", 1800)
               .then(function (list) {
-                var ok = Array.isArray(list) && list.length > 0 && norm(list[0].word) === word;
-                if (ok) { dictCache[word] = true; save(); }
-                return ok;
+                if (!Array.isArray(list) || !list.length || norm(list[0].word) !== word) {
+                  return { valid: false, reason: "not_found" };
+                }
+                var tags = list[0].tags || [];
+                var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1;
+                if (isProp) {
+                  dictCache[word] = false; save();
+                  return { valid: false, reason: "proper" };
+                }
+                dictCache[word] = true; save();
+                return { valid: true, reason: "ok" };
               });
           });
       }
 
+      function pickFallbackWord(startChar, bannedChar) {
+        var keys = Object.keys(FALLBACK_WORDS).filter(function (k) {
+          return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k] && !PROPER_NOUNS[k];
+        });
+        if (keys.length) return keys[Math.floor(Math.random() * keys.length)];
+        return null;
+      }
+
       function fetchHintWord(startChar, bannedChar) {
-        return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&max=35", 2200)
+        return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&md=p&max=40", 2200)
           .then(function (list) {
             var candidates = (Array.isArray(list) ? list : [])
-              .map(function (x) { return norm(x.word); })
-              .filter(function (w) {
-                return w.length >= 4 && w.charAt(0) === startChar && w.indexOf(bannedChar) === -1 && !usedWords[w];
-              });
+              .filter(function (x) {
+                var w = norm(x.word);
+                var tags = x.tags || [];
+                var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1 || PROPER_NOUNS[w];
+                return !isProp && w.length >= 4 && w.charAt(0) === startChar && w.indexOf(bannedChar) === -1 && !usedWords[w];
+              })
+              .map(function (x) { return norm(x.word); });
             var word = candidates[Math.floor(Math.random() * candidates.length)];
             if (!word) {
-              var keys = Object.keys(FALLBACK_WORDS).filter(function (k) {
-                return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k];
-              });
-              word = keys[Math.floor(Math.random() * keys.length)] || (startChar + "rea");
-              return { word: word, tr: FALLBACK_WORDS[word] || "" };
+              var fb = pickFallbackWord(startChar, bannedChar) || (startChar + "rea");
+              return { word: fb, tr: FALLBACK_WORDS[fb] || "" };
             }
             return fetchJsonTimeout(
               "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|tr",
@@ -520,7 +581,7 @@
         $("hintBtn").disabled = !active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0;
         $("hitBtn").disabled = !active || spinning || checking;
         $("wordInput").disabled = !active || spinning || checking;
-        $("foeLabel").textContent = mpConnected ? "ARKADAŞ" : "RAKİP";
+        $("foeLabel").textContent = mpConnected ? "ARKADAŞ" : "BOT";
       }
 
       function setStatus(msg, kind) {
@@ -533,6 +594,29 @@
         if (mpConnected && conn && conn.open) {
           try { conn.send(payload); } catch (e) {}
         }
+      }
+
+      function clearBotAttack() {
+        if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      }
+
+      function scheduleBotAttack() {
+        clearBotAttack();
+        if (!active || mpConnected) return;
+        var delayMs = 7500 + Math.floor(Math.random() * 5500);
+        botTimer = setTimeout(function () {
+          if (!active || mpConnected) return;
+          var need = norm(targetLetter);
+          var pick = pickFallbackWord(need, banLetter);
+          var botWord = pick || (need + "est");
+          var dmg = Math.min(24, 14 + Math.max(0, botWord.length - 4) * 2);
+          pHp = Math.max(0, pHp - dmg);
+          beep(320, 0.11);
+          setStatus('Bot "' + botWord + '" yazdı! Sen -' + dmg + " HP.", "bad");
+          syncHud();
+          if (pHp <= 0) { endMatch(false); return; }
+          scheduleBotAttack();
+        }, delayMs);
       }
 
       function spinWheel(forcedIdx, onDone) {
@@ -584,6 +668,7 @@
       function endMatch(won) {
         active = false;
         clearInterval(timer);
+        clearBotAttack();
         if (won) {
           state.wins += 1;
           state.hintBank += 1;
@@ -595,6 +680,7 @@
       }
 
       function nextRound(forcedIdx) {
+        clearBotAttack();
         $("hintBox").style.display = "none";
         sec = ROUND_SEC;
         $("timerTxt").textContent = sec + "s";
@@ -603,12 +689,16 @@
           if (mpConnected && isHost && typeof forcedIdx !== "number") {
             sendPeer({ type: "round", idx: pickedIdx });
           }
-          if (active) $("wordInput").focus();
+          if (active) {
+            $("wordInput").focus();
+            scheduleBotAttack();
+          }
         });
       }
 
       function startMatch(fromRemote) {
         clearInterval(timer);
+        clearBotAttack();
         pHp = MAX_HP; eHp = MAX_HP;
         active = true; checking = false; spinning = false;
         matchHintLeft = 1;
@@ -654,10 +744,12 @@
 
       function submitWord() {
         if (!active || spinning || checking) return;
-        var guess = norm($("wordInput").value);
+        var rawInput = $("wordInput").value;
+        var guess = norm(rawInput);
         var need = norm(targetLetter);
 
         if (!guess || guess.length < 2) { setStatus("En az 2 harfli bir kelime yaz.", "bad"); return; }
+        if (looksLikeProperNoun(rawInput)) { setStatus("Özel isimler kabul edilmez (küçük harfle cins isim yaz).", "bad"); return; }
         if (guess.charAt(0) !== need) { setStatus('Kelime "' + targetLetter + '" harfiyle başlamalı.', "bad"); return; }
         if (guess.indexOf(banLetter) !== -1) { setStatus('Yasaklı harf "' + banLetter.toUpperCase() + '" kullanıldı!', "bad"); return; }
         if (usedWords[guess]) { setStatus('"' + guess + '" bu maçta zaten kullanıldı.', "bad"); return; }
@@ -666,11 +758,16 @@
         syncHud();
         setStatus('"' + guess + '" kontrol ediliyor...', "");
 
-        verifyWord(guess).then(function (valid) {
+        verifyWord(guess).then(function (res) {
           checking = false;
           if (!active) { syncHud(); return; }
-          if (valid) acceptWord(guess);
-          else { syncHud(); setStatus('"' + guess + '" sözlükte bulunamadı.', "bad"); }
+          if (res && res.valid) {
+            acceptWord(guess);
+          } else {
+            syncHud();
+            if (res && res.reason === "proper") setStatus("Özel isimler kabul edilmez.", "bad");
+            else setStatus('"' + guess + '" sözlükte bulunamadı.', "bad");
+          }
         });
       }
 
@@ -697,6 +794,7 @@
       }
 
       function bindConn() {
+        clearBotAttack();
         mpConnected = true;
         $("mpStatus").textContent = "1v1 Bağlandı! Yeni Maç Başlat'a bas.";
         syncHud();
@@ -715,6 +813,7 @@
           mpConnected = false;
           $("mpStatus").textContent = "Rakip ayrıldı; Bot Modu'na dönüldü.";
           syncHud();
+          if (active) scheduleBotAttack();
         });
       }
 
@@ -737,8 +836,9 @@
       $("soloModeBtn").addEventListener("click", function () {
         mpConnected = false;
         if (peer) { try { peer.destroy(); } catch (e) {} }
-        $("mpStatus").textContent = "Mod: Bot / Solo";
+        $("mpStatus").textContent = "Mod: Bot / Solo (Bot kurala uygun kelime yazıp saldırır)";
         syncHud();
+        if (active) scheduleBotAttack();
       });
 
       $("startBtn").addEventListener("click", function () { startMatch(false); });
