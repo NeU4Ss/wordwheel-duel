@@ -43,14 +43,14 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 18px;
+      padding: 14px;
     }
     .shell {
       width: 100%;
       max-width: 1040px;
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 28px;
+      border-radius: 26px;
       box-shadow: var(--shadow);
       overflow: hidden;
     }
@@ -66,12 +66,12 @@
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 16px 24px;
+      padding: 16px 22px;
       border-bottom: 1px solid var(--line);
       background: linear-gradient(90deg, rgba(244,162,38,0.09), transparent 50%, rgba(255,92,56,0.08));
     }
     .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 23px; letter-spacing: -0.4px; }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.4px; }
     .brand span { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--amber); }
     .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .pill {
@@ -91,14 +91,14 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      padding: 12px 24px;
+      padding: 12px 22px;
       border-bottom: 1px solid var(--line);
       background: rgba(0,0,0,0.14);
       font-size: 13px;
     }
     .mp-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .mp-controls input {
-      width: 130px;
+      width: 120px;
       padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--line);
@@ -111,12 +111,12 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 330px 1fr;
-      gap: 22px;
-      padding: 24px;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      padding: 22px;
       align-items: center;
     }
-    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; padding: 16px; } }
 
     .wheel-panel {
       display: flex;
@@ -124,4 +124,685 @@
       align-items: center;
       gap: 14px;
       padding: 18px;
-      border-radius: 22px
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,0.16);
+    }
+    body.light .wheel-panel { background: rgba(0,0,0,0.03); }
+    .pointer {
+      width: 0; height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 28px solid var(--amber);
+      margin-bottom: -24px;
+      z-index: 5;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+    }
+    .wheel-box {
+      position: relative;
+      width: 256px; height: 256px;
+      display: grid; place-items: center;
+    }
+    #wheelCanvas {
+      width: 256px; height: 256px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px var(--ink), 0 16px 34px rgba(0,0,0,0.45);
+    }
+    .wheel-hub {
+      position: absolute;
+      width: 74px; height: 74px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 4px solid var(--ink);
+      display: grid; place-items: center;
+      font-size: 28px; font-weight: 900;
+      color: var(--amber);
+      pointer-events: none;
+    }
+
+    .stage { display: flex; flex-direction: column; gap: 14px; }
+    .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+    .hp-box {
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+    .hp-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 7px; }
+    .track { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    body.light .track { background: rgba(0,0,0,0.12); }
+    .bar { height: 100%; width: 100%; background: var(--emerald); transition: width 0.25s ease; }
+    .bar.foe { background: var(--coral); }
+    .timer {
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--amber);
+      color: #121316;
+      font-weight: 900;
+      font-size: 18px;
+      min-width: 74px;
+      text-align: center;
+    }
+    .timer.danger { background: var(--coral); color: #fff; }
+
+    .rule-card {
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      background: rgba(244, 162, 38, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(244, 162, 38, 0.32);
+    }
+    .chip.ban {
+      background: rgba(255, 92, 56, 0.16);
+      color: var(--coral);
+      border-color: rgba(255, 92, 56, 0.35);
+    }
+    .chip.bonus {
+      background: rgba(78, 168, 222, 0.16);
+      color: var(--sky);
+      border-color: rgba(78, 168, 222, 0.35);
+    }
+
+    .hint-box {
+      display: none;
+      padding: 11px 15px;
+      border-radius: 14px;
+      background: rgba(46, 196, 134, 0.14);
+      border: 1px solid rgba(46, 196, 134, 0.38);
+      color: var(--emerald);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .play-row { display: flex; gap: 10px; }
+    .play-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+      border-radius: 15px;
+      border: 2px solid var(--line);
+      background: rgba(0,0,0,0.22);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+      outline: none;
+    }
+    body.light .play-row input { background: #fff; }
+    .play-row input:focus { border-color: var(--amber); }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--coral);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: translateY(2px); }
+    button.amber { background: var(--amber); color: #131418; }
+    button.emerald { background: var(--emerald); color: #0c1812; }
+    button.sky { background: var(--sky); color: #0b1620; }
+    button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .status {
+      min-height: 48px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .status.ok { color: var(--emerald); border-style: solid; border-color: rgba(46,196,134,0.35); }
+    .status.bad { color: var(--coral); border-style: solid; border-color: rgba(255,92,56,0.35); }
+    .used-list { display: flex; gap: 6px; flex-wrap: wrap; min-height: 24px; }
+    .used-tag {
+      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell">
+    <div class="topbar">
+      <div class="brand">
+        <h1>WordWheel Duel</h1>
+        <span>220 HP Arena + Combo</span>
+      </div>
+      <div class="pills">
+        <div class="pill" id="winsPill">Galibiyet: 0</div>
+        <div class="pill combo" id="comboPill">Seri: 0 (x1.0)</div>
+        <div class="pill em" id="bankPill">İpucu Stoğu: 1</div>
+        <div class="pill" id="matchHintPill">Bu Maç İpucu: 1/1</div>
+        <button class="ghost" id="themeBtn" type="button">Tema</button>
+      </div>
+    </div>
+
+    <div class="mp-bar">
+      <div class="mp-controls">
+        <button class="sky" id="createRoomBtn" type="button">1v1 Oda Kur</button>
+        <input id="roomCodeInput" type="text" maxlength="6" placeholder="ODA KODU" />
+        <button class="ghost" id="joinRoomBtn" type="button">Odaya Katıl</button>
+        <button class="ghost" id="soloModeBtn" type="button">Bot Modu</button>
+      </div>
+      <div class="mp-status" id="mpStatus">Mod: Bot / Solo (Akıllı bot kurala uygun kelime yazıp saldırır)</div>
+    </div>
+
+    <div class="layout">
+      <div class="wheel-panel">
+        <div class="pointer"></div>
+        <div class="wheel-box">
+          <canvas id="wheelCanvas" width="256" height="256"></canvas>
+          <div class="wheel-hub" id="hubLetter">?</div>
+        </div>
+        <button class="amber" id="startBtn" type="button" style="width:100%">Yeni Maç Başlat</button>
+      </div>
+
+      <div class="stage">
+        <div class="hud">
+          <div class="hp-box">
+            <div class="hp-top"><span>SEN</span><span id="pHpTxt">220</span></div>
+            <div class="track"><div class="bar" id="pHpBar"></div></div>
+          </div>
+          <div class="timer" id="timerTxt">18s</div>
+          <div class="hp-box">
+            <div class="hp-top"><span id="foeLabel">BOT</span><span id="eHpTxt">220</span></div>
+            <div class="track"><div class="bar foe" id="eHpBar"></div></div>
+          </div>
+        </div>
+
+        <div class="rule-card">
+          <div>
+            <div style="font-size:11px; letter-spacing:1px; color:var(--muted); font-weight:800;">TUR KURALI</div>
+            <div class="chips">
+              <span class="chip" id="startChip">Başlangıç: -</span>
+              <span class="chip ban" id="banChip">Yasak: -</span>
+              <span class="chip bonus" id="bonusChip">Bonus: Standart</span>
+            </div>
+          </div>
+          <button class="emerald" id="hintBtn" type="button" disabled>İpucu (Maçta 1)</button>
+        </div>
+
+        <div class="hint-box" id="hintBox"></div>
+
+        <div class="play-row">
+          <input id="wordInput" type="text" placeholder="Özel isim yasak • Cins isim yaz..." disabled autocomplete="off" />
+          <button id="hitBtn" type="button" disabled>Saldır</button>
+        </div>
+
+        <div class="status" id="statusBox">220 HP maraton: Seri yaptıkça hasar artar, özel isimler kabul edilmez.</div>
+        <div class="used-list" id="usedList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
+  <script>
+    (function () {
+      var MAX_HP = 220;
+      var ROUND_SEC = 18;
+      var LETTERS = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P","Q","R","S","T","V","W","Z"];
+      var BANS = ["x","q","j","z","k","y","w"];
+      var PALETTE = ["#df4726","#d9820b","#1f8f63","#2b6cb0","#7c3aed","#c026d3","#0f766e"];
+
+      var PROPER_NOUNS = {
+        london:1,paris:1,berlin:1,madrid:1,rome:1,tokyo:1,seoul:1,istanbul:1,ankara:1,antalya:1,
+        samsun:1,izmir:1,america:1,england:1,france:1,germany:1,spain:1,italy:1,japan:1,china:1,
+        russia:1,india:1,brazil:1,canada:1,europe:1,asia:1,africa:1,mars:1,venus:1,jupiter:1,
+        saturn:1,monday:1,tuesday:1,wednesday:1,thursday:1,friday:1,saturday:1,sunday:1,
+        january:1,february:1,march:1,april:1,may:1,june:1,july:1,august:1,september:1,october:1,
+        november:1,december:1,google:1,apple:1,microsoft:1,amazon:1,nike:1,adidas:1,ali:1,ahmet:1,
+        mehmet:1,batuhan:1,john:1,david:1,michael:1,sarah:1,emma:1,olivia:1,alex:1,max:1,
+        york:1,texas:1,california:1,sydney:1,dubai:1,cairo:1,athens:1,moscow:1,beijing:1
+      };
+
+      var FALLBACK_WORDS = {
+        apple:"elma", arrow:"ok", ball:"top", bank:"banka", bear:"ayı", bird:"kuş", boat:"tekne",
+        book:"kitap", bridge:"köprü", castle:"kale", chair:"sandalye", cloud:"bulut", coin:"para",
+        door:"kapı", dream:"rüya", eagle:"kartal", early:"erken", earth:"dünya", engine:"motor",
+        fire:"ateş", fish:"balık", forest:"orman", garden:"bahçe", ghost:"hayalet", glass:"cam",
+        gold:"altın", green:"yeşil", harbor:"liman", heart:"kalp", house:"ev", ice:"buz",
+        island:"ada", jewel:"mücevher", king:"kral", lake:"göl", lamp:"lamba", leaf:"yaprak",
+        lion:"aslan", moon:"ay", mountain:"dağ", music:"müzik", night:"gece", ocean:"okyanus",
+        orange:"portakal", paper:"kağıt", pearl:"inci", planet:"gezegen", rain:"yağmur", river:"nehir",
+        road:"yol", rock:"kaya", rose:"gül", sand:"kum", sea:"deniz", ship:"gemi",
+        silver:"gümüş", sky:"gökyüzü", snow:"kar", star:"yıldız", stone:"taş", storm:"fırtına",
+        sun:"güneş", sword:"kılıç", table:"masa", tiger:"kaplan", time:"zaman", train:"tren",
+        tree:"ağaç", valley:"vadi", voice:"ses", water:"su", wind:"rüzgar", wolf:"kurt",
+        zebra:"zebra", zone:"bölge", lantern:"fener", compass:"pusula", summit:"zirve", vortex:"girdap"
+      };
+
+      var STORAGE_KEY = "wwd_mp_state_v4";
+      var CACHE_KEY = "wwd_mp_cache_v4";
+      var state = { wins: 0, hintBank: 1 };
+      var dictCache = {};
+
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var p = JSON.parse(raw);
+          if (p && typeof p.wins === "number" && typeof p.hintBank === "number") state = p;
+        }
+        var cRaw = localStorage.getItem(CACHE_KEY);
+        if (cRaw) dictCache = JSON.parse(cRaw) || {};
+      } catch (e) {}
+
+      var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC, streak = 0;
+      var timer = null, botTimer = null, rafId = null;
+      var active = false, checking = false, spinning = false;
+      var angle = 0, targetLetter = "E", banLetter = "x", bonusMode = "normal";
+      var matchHintLeft = 1, usedWords = {}, matchHistory = [];
+
+      var peer = null, conn = null, isHost = false, mpConnected = false;
+
+      function $(id) { return document.getElementById(id); }
+
+      function norm(s) {
+        return String(s || "")
+          .trim()
+          .toLowerCase()
+          .replace(/ı/g, "i")
+          .replace(/İ/g, "i")
+          .replace(/[^a-z]/g, "");
+      }
+
+      function looksLikeProperNoun(raw) {
+        var trimmed = String(raw || "").trim();
+        if (!trimmed) return false;
+        if (/^[A-ZİI]/.test(trimmed)) return true;
+        return Boolean(PROPER_NOUNS[norm(trimmed)]);
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(CACHE_KEY, JSON.stringify(dictCache));
+        } catch (e) {}
+      }
+
+      function beep(freq, dur) {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = new AC();
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = freq;
+          g.gain.value = 0.03;
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function shakeShell() {
+        var el = $("shell");
+        if (!el) return;
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+      }
+
+      function fetchJsonTimeout(url, ms) {
+        if (typeof fetch !== "function") return Promise.resolve(null);
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms) : null;
+        return fetch(url, { signal: ctrl ? ctrl.signal : undefined })
+          .then(function (res) {
+            if (tid) clearTimeout(tid);
+            if (!res.ok) return null;
+            return res.json().catch(function () { return null; });
+          })
+          .catch(function () {
+            if (tid) clearTimeout(tid);
+            return null;
+          });
+      }
+
+      function isProperEntry(entries) {
+        if (!Array.isArray(entries) || !entries.length) return false;
+        for (var i = 0; i < entries.length; i++) {
+          var e = entries[i];
+          if (e && typeof e.word === "string" && /^[A-Z]/.test(e.word)) return true;
+          var meanings = e && e.meanings;
+          if (Array.isArray(meanings)) {
+            for (var m = 0; m < meanings.length; m++) {
+              var pos = String((meanings[m] && meanings[m].partOfSpeech) || "").toLowerCase();
+              if (pos.indexOf("proper") !== -1) return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function verifyWord(word) {
+        if (PROPER_NOUNS[word]) return Promise.resolve({ valid: false, reason: "proper" });
+        if (typeof dictCache[word] === "boolean") {
+          return Promise.resolve({ valid: dictCache[word], reason: dictCache[word] ? "ok" : "not_found" });
+        }
+        if (FALLBACK_WORDS[word]) {
+          dictCache[word] = true; save();
+          return Promise.resolve({ valid: true, reason: "ok" });
+        }
+        return fetchJsonTimeout("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), 1800)
+          .then(function (data) {
+            if (Array.isArray(data) && data.length > 0) {
+              if (isProperEntry(data)) {
+                dictCache[word] = false; save();
+                return { valid: false, reason: "proper" };
+              }
+              dictCache[word] = true; save();
+              return { valid: true, reason: "ok" };
+            }
+            return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&md=p&max=1", 1800)
+              .then(function (list) {
+                if (!Array.isArray(list) || !list.length || norm(list[0].word) !== word) {
+                  return { valid: false, reason: "not_found" };
+                }
+                var tags = list[0].tags || [];
+                var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1;
+                if (isProp) {
+                  dictCache[word] = false; save();
+                  return { valid: false, reason: "proper" };
+                }
+                dictCache[word] = true; save();
+                return { valid: true, reason: "ok" };
+              });
+          });
+      }
+
+      function translateEnTr(word) {
+        if (FALLBACK_WORDS[word]) return Promise.resolve(FALLBACK_WORDS[word]);
+        return fetchJsonTimeout(
+          "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|tr",
+          1800
+        ).then(function (data) {
+          return data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
+        });
+      }
+
+      function pickFallbackWord(startChar, bannedChar) {
+        var keys = Object.keys(FALLBACK_WORDS).filter(function (k) {
+          return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k] && !PROPER_NOUNS[k];
+        });
+        return keys.length ? keys[Math.floor(Math.random() * keys.length)] : null;
+      }
+
+      function fetchHintWord(startChar, bannedChar) {
+        return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&md=p&max=40", 2200)
+          .then(function (list) {
+            var candidates = (Array.isArray(list) ? list : [])
+              .filter(function (x) {
+                var w = norm(x.word);
+                var tags = x.tags || [];
+                var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1 || PROPER_NOUNS[w];
+                return !isProp && w.length >= 4 && w.charAt(0) === startChar && w.indexOf(bannedChar) === -1 && !usedWords[w];
+              })
+              .map(function (x) { return norm(x.word); });
+            var word = candidates[Math.floor(Math.random() * candidates.length)];
+            if (!word) {
+              var fb = pickFallbackWord(startChar, bannedChar) || (startChar + "rea");
+              return { word: fb, tr: FALLBACK_WORDS[fb] || "" };
+            }
+            return translateEnTr(word).then(function (tr) { return { word: word, tr: tr }; });
+          });
+      }
+
+      function getMultiplier() {
+        if (streak >= 5) return 2.0;
+        if (streak >= 3) return 1.5;
+        if (streak >= 1) return 1.2;
+        return 1.0;
+      }
+
+      function drawWheel(deg) {
+        var canvas = $("wheelCanvas");
+        if (!canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext("2d");
+        var n = LETTERS.length, cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+        var arc = (Math.PI * 2) / n;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < n; i++) {
+          var a0 = deg + i * arc, a1 = a0 + arc;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = PALETTE[i % PALETTE.length];
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#121316";
+          ctx.stroke();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(a0 + arc / 2);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 13px Trebuchet MS, sans-serif";
+          ctx.fillText(LETTERS[i], r - 13, 4);
+          ctx.restore();
+        }
+      }
+
+      function syncHud() {
+        save();
+        $("winsPill").textContent = "Galibiyet: " + state.wins;
+        $("comboPill").textContent = "Seri: " + streak + " (x" + getMultiplier().toFixed(1) + ")";
+        $("bankPill").textContent = "İpucu Stoğu: " + state.hintBank;
+        $("matchHintPill").textContent = "Bu Maç İpucu: " + matchHintLeft + "/1";
+        $("pHpTxt").textContent = String(pHp);
+        $("eHpTxt").textContent = String(eHp);
+        $("pHpBar").style.width = Math.max(0, (pHp / MAX_HP) * 100) + "%";
+        $("eHpBar").style.width = Math.max(0, (eHp / MAX_HP) * 100) + "%";
+        $("hintBtn").disabled = !active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0;
+        $("hitBtn").disabled = !active || spinning || checking;
+        $("wordInput").disabled = !active || spinning || checking;
+        $("foeLabel").textContent = mpConnected ? "ARKADAŞ" : "BOT";
+      }
+
+      function setStatus(msg, kind) {
+        var el = $("statusBox");
+        el.textContent = msg;
+        el.className = "status" + (kind ? " " + kind : "");
+      }
+
+      function sendPeer(payload) {
+        if (mpConnected && conn && conn.open) {
+          try { conn.send(payload); } catch (e) {}
+        }
+      }
+
+      function clearBotAttack() {
+        if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+      }
+
+      function scheduleBotAttack() {
+        clearBotAttack();
+        if (!active || mpConnected) return;
+        var delayMs = 6000 + Math.floor(Math.random() * 5500);
+        botTimer = setTimeout(function () {
+          if (!active || mpConnected) return;
+          var need = norm(targetLetter);
+          var pick = pickFallbackWord(need, banLetter);
+          var botWord = pick || (need + "est");
+          usedWords[botWord] = true;
+          var dmg = Math.min(28, 17 + Math.max(0, botWord.length - 4) * 2);
+          pHp = Math.max(0, pHp - dmg);
+          beep(300, 0.12);
+          shakeShell();
+          setStatus('Bot "' + botWord + '" oynadı! Sen -' + dmg + " HP.", "bad");
+          syncHud();
+          if (pHp <= 0) { endMatch(false); return; }
+          scheduleBotAttack();
+        }, delayMs);
+      }
+
+      function spinWheel(forcedIdx, onDone) {
+        if (rafId) cancelAnimationFrame(rafId);
+        spinning = true;
+        syncHud();
+
+        var n = LETTERS.length, slice = (Math.PI * 2) / n;
+        var start = angle;
+        var idx = typeof forcedIdx === "number" ? forcedIdx : Math.floor(Math.random() * n);
+        var pointerCenter = (Math.PI * 1.5 - (idx * slice + slice / 2) + Math.PI * 4) % (Math.PI * 2);
+        var currentMod = start % (Math.PI * 2);
+        var delta = (pointerCenter - currentMod + Math.PI * 2) % (Math.PI * 2);
+        var end = start + Math.PI * 2 * 3 + delta;
+        var dur = 1200;
+        var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+        var lastTick = -1;
+
+        function finishSpin() {
+          angle = end;
+          drawWheel(angle);
+          targetLetter = LETTERS[idx];
+          banLetter = BANS[(idx + Math.floor(Math.random() * BANS.length)) % BANS.length];
+          if (banLetter === targetLetter.toLowerCase()) banLetter = "x";
+          var r = Math.random();
+          bonusMode = r < 0.25 ? "long6" : (r < 0.45 ? "blitz" : "normal");
+          $("hubLetter").textContent = targetLetter;
+          $("startChip").textContent = "Başlangıç: " + targetLetter;
+          $("banChip").textContent = 'Yasak: "' + banLetter.toUpperCase() + '"';
+          $("bonusChip").textContent =
+            bonusMode === "long6" ? "Bonus: 6+ Harf (+8)" :
+            bonusMode === "blitz" ? "Bonus: Hızlı Vuruş (+6)" : "Bonus: Standart";
+          spinning = false;
+          syncHud();
+          if (onDone) onDone(idx);
+        }
+
+        function frame(now) {
+          var ts = typeof now === "number" ? now : Date.now();
+          var t = Math.min(1, (ts - t0) / dur);
+          var ease = 1 - Math.pow(1 - t, 3);
+          angle = start + (end - start) * ease;
+          drawWheel(angle);
+          var tick = Math.floor(angle / slice);
+          if (tick !== lastTick) { lastTick = tick; beep(520 + (tick % 5) * 45, 0.02); }
+          if (t < 1) rafId = requestAnimationFrame(frame);
+          else { rafId = null; finishSpin(); }
+        }
+
+        if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(frame);
+        else finishSpin();
+      }
+
+      function endMatch(won) {
+        active = false;
+        clearInterval(timer);
+        clearBotAttack();
+        $("timerTxt").classList.remove("danger");
+        if (won) {
+          state.wins += 1;
+          state.hintBank += 1;
+          setStatus("Maraton galibiyeti! Stoğuna +1 ipucu eklendi. Kelime sayısı: " + matchHistory.length, "ok");
+        } else {
+          setStatus("Rakip kazandı. Kelime karnesi: " + (matchHistory.slice(-6).join(", ") || "yok"), "bad");
+        }
+        syncHud();
+      }
+
+      function nextRound(forcedIdx) {
+        clearBotAttack();
+        $("hintBox").style.display = "none";
+        sec = ROUND_SEC;
+        $("timerTxt").textContent = sec + "s";
+        $("timerTxt").classList.remove("danger");
+        $("wordInput").value = "";
+        spinWheel(forcedIdx, function (pickedIdx) {
+          if (mpConnected && isHost && typeof forcedIdx !== "number") {
+            sendPeer({ type: "round", idx: pickedIdx });
+          }
+          if (active) {
+            try { $("wordInput").focus(); } catch (e) {}
+            scheduleBotAttack();
+          }
+        });
+      }
+
+      function startMatch(fromRemote) {
+        clearInterval(timer);
+        clearBotAttack();
+        pHp = MAX_HP; eHp = MAX_HP; streak = 0;
+        active = true; checking = false; spinning = false;
+        matchHintLeft = 1;
+        usedWords = {};
+        matchHistory = [];
+        $("usedList").innerHTML = "";
+        $("hintBox").style.display = "none";
+        setStatus("220 HP maraton başladı! Çark dönüyor...", "");
+        syncHud();
+        if (mpConnected && !fromRemote) sendPeer({ type: "start" });
+        nextRound();
+
+        timer = setInterval(function () {
+          if (!active || spinning || checking) return;
+          sec -= 1;
+          $("timerTxt").textContent = sec + "s";
+          if (sec <= 5) {
+            $("timerTxt").classList.add("danger");
+            beep(880, 0.04);
+          }
+          if (sec <= 0) {
+            streak = 0;
+            pHp = Math.max(0, pHp - 18);
+            shakeShell();
+            setStatus("Süre doldu! Seri sıfırlandı, sen -18 HP.", "bad");
+            syncHud();
+            if (pHp <= 0) { endMatch(false); return; }
+            nextRound();
+          }
+        }, 1000);
+      }
+
+      function acceptWord(guess) {
+        usedWords[guess] = true;
+        matchHistory.push(guess);
+        var tag = document.createElement("span");
+        tag.className = "used-tag";
+        tag.textContent = guess;
+        $("usedList").appendChild(tag);
+
+        streak += 1;
+        var base = 15 + Math.max(0, guess.length - 4) * 2;
+        if (bonusMode === "long6" && guess.length >= 6) base += 8;
+        if (bonusMode === "blitz" && sec >= 11) base += 6;
+        var dmg = Math.min(42, Math.round(base * getMultiplier()));
+
+        eHp = Math.max(0, eHp - dmg);
+        beep(740, 0.09);
+        shakeShell();
+        sendPeer({ type: "hit", word: guess, dmg: dmg });
+        syncHud();
+
+        translateEnTr(guess).then(function (tr) {
+          var trPart = tr ? ' ("' + tr + '")' : "";
+          setStatus('"' + guess + '"' + trPart + " → Rakibe " + dmg + " hasar! (x" + getMultiplier().toFixed(1) + ")", "ok");
+        });
+
+        if (eHp <= 0) { endMatch(true); return; }
+        nextRound();
+      }
+
+      function submitWord() {
+        if
