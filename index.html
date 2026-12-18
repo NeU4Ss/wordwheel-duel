@@ -147,6 +147,7 @@
       width: 256px; height: 256px;
       border-radius: 50%;
       box-shadow: 0 0 0 6px var(--ink), 0 16px 34px rgba(0,0,0,0.45);
+      display: block;
     }
     .wheel-hub {
       position: absolute;
@@ -182,8 +183,17 @@
       font-size: 18px;
       min-width: 74px;
       text-align: center;
+      transition: background 0.2s ease, color 0.2s ease;
     }
-    .timer.danger { background: var(--coral); color: #fff; }
+    .timer.danger {
+      background: var(--coral);
+      color: #fff;
+      animation: pulseDanger 0.6s infinite alternate;
+    }
+    @keyframes pulseDanger {
+      from { transform: scale(1); box-shadow: 0 0 0 rgba(255,92,56,0.4); }
+      to { transform: scale(1.06); box-shadow: 0 0 14px rgba(255,92,56,0.75); }
+    }
 
     .rule-card {
       padding: 15px 18px;
@@ -270,6 +280,7 @@
       color: var(--muted);
       font-size: 14px;
       font-weight: 600;
+      line-height: 1.4;
     }
     .status.ok { color: var(--emerald); border-style: solid; border-color: rgba(46,196,134,0.35); }
     .status.bad { color: var(--coral); border-style: solid; border-color: rgba(255,92,56,0.35); }
@@ -281,7 +292,9 @@
   </style>
 </head>
 <body>
+  <!-- Main game shell -->
   <div class="shell" id="shell">
+    <!-- Top header bar with stats and theme toggle -->
     <div class="topbar">
       <div class="brand">
         <h1>WordWheel Duel</h1>
@@ -296,6 +309,7 @@
       </div>
     </div>
 
+    <!-- Multiplayer control bar -->
     <div class="mp-bar">
       <div class="mp-controls">
         <button class="sky" id="createRoomBtn" type="button">1v1 Oda Kur</button>
@@ -306,9 +320,11 @@
       <div class="mp-status" id="mpStatus">Mod: Bot / Solo (Akıllı bot kurala uygun kelime yazıp saldırır)</div>
     </div>
 
+    <!-- Main game grid -->
     <div class="layout">
+      <!-- Spinning letter wheel panel -->
       <div class="wheel-panel">
-        <div class="pointer"></div>
+        <div class="pointer" aria-hidden="true"></div>
         <div class="wheel-box">
           <canvas id="wheelCanvas" width="256" height="256"></canvas>
           <div class="wheel-hub" id="hubLetter">?</div>
@@ -316,6 +332,7 @@
         <button class="amber" id="startBtn" type="button" style="width:100%">Yeni Maç Başlat</button>
       </div>
 
+      <!-- Duel HUD & Input stage -->
       <div class="stage">
         <div class="hud">
           <div class="hp-box">
@@ -354,15 +371,18 @@
     </div>
   </div>
 
+  <!-- Deferred PeerJS so the page never renders blank even if CDN is slow/blocked -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script>
     (function () {
       var MAX_HP = 220;
       var ROUND_SEC = 18;
+      var TAU = Math.PI * 2;
       var LETTERS = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P","Q","R","S","T","V","W","Z"];
       var BANS = ["x","q","j","z","k","y","w"];
       var PALETTE = ["#df4726","#d9820b","#1f8f63","#2b6cb0","#7c3aed","#c026d3","#0f766e"];
 
+      // Built-in proper noun blocklist (cities, countries, names, brands, months, days)
       var PROPER_NOUNS = {
         london:1,paris:1,berlin:1,madrid:1,rome:1,tokyo:1,seoul:1,istanbul:1,ankara:1,antalya:1,
         samsun:1,izmir:1,america:1,england:1,france:1,germany:1,spain:1,italy:1,japan:1,china:1,
@@ -374,6 +394,7 @@
         york:1,texas:1,california:1,sydney:1,dubai:1,cairo:1,athens:1,moscow:1,beijing:1
       };
 
+      // Local fallback dictionary with Turkish meanings for instant bot play and offline hints
       var FALLBACK_WORDS = {
         apple:"elma", arrow:"ok", ball:"top", bank:"banka", bear:"ayı", bird:"kuş", boat:"tekne",
         book:"kitap", bridge:"köprü", castle:"kale", chair:"sandalye", cloud:"bulut", coin:"para",
@@ -387,11 +408,12 @@
         silver:"gümüş", sky:"gökyüzü", snow:"kar", star:"yıldız", stone:"taş", storm:"fırtına",
         sun:"güneş", sword:"kılıç", table:"masa", tiger:"kaplan", time:"zaman", train:"tren",
         tree:"ağaç", valley:"vadi", voice:"ses", water:"su", wind:"rüzgar", wolf:"kurt",
-        zebra:"zebra", zone:"bölge", lantern:"fener", compass:"pusula", summit:"zirve", vortex:"girdap"
+        zebra:"zebra", zone:"bölge", lantern:"fener", compass:"pusula", summit:"zirve", vortex:"girdap",
+        quick:"hızlı", quiet:"sessiz", queen:"kraliçe", velvet:"kadife", anchor:"çapa", breeze:"esinti"
       };
 
-      var STORAGE_KEY = "wwd_mp_state_v4";
-      var CACHE_KEY = "wwd_mp_cache_v4";
+      var STORAGE_KEY = "wwd_mp_state_v5";
+      var CACHE_KEY = "wwd_mp_cache_v5";
       var state = { wins: 0, hintBank: 1 };
       var dictCache = {};
 
@@ -406,7 +428,7 @@
       } catch (e) {}
 
       var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC, streak = 0;
-      var timer = null, botTimer = null, rafId = null;
+      var timer = null, botTimer = null, rafId = null, fallbackSpinTimer = null;
       var active = false, checking = false, spinning = false;
       var angle = 0, targetLetter = "E", banLetter = "x", bonusMode = "normal";
       var matchHintLeft = 1, usedWords = {}, matchHistory = [];
@@ -422,6 +444,12 @@
           .replace(/ı/g, "i")
           .replace(/İ/g, "i")
           .replace(/[^a-z]/g, "");
+      }
+
+      // Normalize angle into [0, 2π)
+      function normAngle(a) {
+        var r = a % TAU;
+        return r < 0 ? r + TAU : r;
       }
 
       function looksLikeProperNoun(raw) {
@@ -573,15 +601,21 @@
         return 1.0;
       }
 
-      function drawWheel(deg) {
+      // Draw the wheel using the normalized rotation angle
+      function drawWheel(rad) {
         var canvas = $("wheelCanvas");
         if (!canvas || !canvas.getContext) return;
         var ctx = canvas.getContext("2d");
-        var n = LETTERS.length, cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
-        var arc = (Math.PI * 2) / n;
+        var n = LETTERS.length;
+        var cx = canvas.width / 2;
+        var cy = canvas.height / 2;
+        var r = cx - 4;
+        var arc = TAU / n;
+
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (var i = 0; i < n; i++) {
-          var a0 = deg + i * arc, a1 = a0 + arc;
+          var a0 = rad + i * arc;
+          var a1 = a0 + arc;
           ctx.beginPath();
           ctx.moveTo(cx, cy);
           ctx.arc(cx, cy, r, a0, a1);
@@ -601,6 +635,15 @@
           ctx.fillText(LETTERS[i], r - 13, 4);
           ctx.restore();
         }
+      }
+
+      // Determine exact segment index under the top pointer (3π/2 = 270°)
+      function getIndexAtPointer(rad) {
+        var n = LETTERS.length;
+        var arc = TAU / n;
+        var pointerAngle = Math.PI * 1.5; // Top dead center in Canvas coordinates
+        var rel = normAngle(pointerAngle - normAngle(rad));
+        return Math.floor(rel / arc) % n;
       }
 
       function syncHud() {
@@ -656,61 +699,105 @@
         }, delayMs);
       }
 
+      function cancelSpin() {
+        if (rafId !== null) {
+          try { cancelAnimationFrame(rafId); } catch (e) {}
+          rafId = null;
+        }
+        if (fallbackSpinTimer !== null) {
+          clearTimeout(fallbackSpinTimer);
+          fallbackSpinTimer = null;
+        }
+      }
+
       function spinWheel(forcedIdx, onDone) {
-        if (rafId) cancelAnimationFrame(rafId);
+        cancelSpin();
         spinning = true;
         syncHud();
 
-        var n = LETTERS.length, slice = (Math.PI * 2) / n;
-        var start = angle;
-        var idx = typeof forcedIdx === "number" ? forcedIdx : Math.floor(Math.random() * n);
-        var pointerCenter = (Math.PI * 1.5 - (idx * slice + slice / 2) + Math.PI * 4) % (Math.PI * 2);
-        var currentMod = start % (Math.PI * 2);
-        var delta = (pointerCenter - currentMod + Math.PI * 2) % (Math.PI * 2);
-        var end = start + Math.PI * 2 * 3 + delta;
-        var dur = 1200;
-        var t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+        var n = LETTERS.length;
+        var slice = TAU / n;
+        var start = normAngle(angle);
+        var idx = (typeof forcedIdx === "number" && forcedIdx >= 0 && forcedIdx < n)
+          ? forcedIdx
+          : Math.floor(Math.random() * n);
+
+        // Compute exact target angle so the center of segment `idx` aligns with 3π/2 (top pointer)
+        var targetMod = normAngle(Math.PI * 1.5 - (idx * slice + slice / 2));
+        var delta = normAngle(targetMod - start);
+        var totalRotation = TAU * 4 + delta; // Always spin 4 full turns forward
+        var end = start + totalRotation;
+        var dur = 1250;
+        var t0 = Date.now();
         var lastTick = -1;
+        var finished = false;
 
         function finishSpin() {
-          angle = end;
+          if (finished) return;
+          finished = true;
+          cancelSpin();
+          angle = normAngle(end);
           drawWheel(angle);
-          targetLetter = LETTERS[idx];
-          banLetter = BANS[(idx + Math.floor(Math.random() * BANS.length)) % BANS.length];
+
+          // Verify landed index directly from final normalized angle
+          var landedIdx = getIndexAtPointer(angle);
+          targetLetter = LETTERS[landedIdx];
+          banLetter = BANS[(landedIdx + Math.floor(Math.random() * BANS.length)) % BANS.length];
           if (banLetter === targetLetter.toLowerCase()) banLetter = "x";
+
           var r = Math.random();
           bonusMode = r < 0.25 ? "long6" : (r < 0.45 ? "blitz" : "normal");
+
           $("hubLetter").textContent = targetLetter;
           $("startChip").textContent = "Başlangıç: " + targetLetter;
           $("banChip").textContent = 'Yasak: "' + banLetter.toUpperCase() + '"';
           $("bonusChip").textContent =
             bonusMode === "long6" ? "Bonus: 6+ Harf (+8)" :
             bonusMode === "blitz" ? "Bonus: Hızlı Vuruş (+6)" : "Bonus: Standart";
+
           spinning = false;
           syncHud();
-          if (onDone) onDone(idx);
+          if (onDone) onDone(landedIdx);
         }
 
-        function frame(now) {
-          var ts = typeof now === "number" ? now : Date.now();
-          var t = Math.min(1, (ts - t0) / dur);
+        function step() {
+          if (finished) return;
+          var t = Math.min(1, (Date.now() - t0) / dur);
           var ease = 1 - Math.pow(1 - t, 3);
-          angle = start + (end - start) * ease;
+          angle = start + totalRotation * ease;
           drawWheel(angle);
+
           var tick = Math.floor(angle / slice);
-          if (tick !== lastTick) { lastTick = tick; beep(520 + (tick % 5) * 45, 0.02); }
-          if (t < 1) rafId = requestAnimationFrame(frame);
-          else { rafId = null; finishSpin(); }
+          if (tick !== lastTick) {
+            lastTick = tick;
+            beep(520 + (tick % 5) * 45, 0.02);
+          }
+
+          if (t < 1) {
+            if (typeof requestAnimationFrame === "function") {
+              rafId = requestAnimationFrame(step);
+            } else {
+              fallbackSpinTimer = setTimeout(step, 16);
+            }
+          } else {
+            finishSpin();
+          }
         }
 
-        if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(frame);
-        else finishSpin();
+        // Safety net in case the browser throttles requestAnimationFrame in a background tab
+        fallbackSpinTimer = setTimeout(finishSpin, dur + 250);
+        if (typeof requestAnimationFrame === "function") {
+          rafId = requestAnimationFrame(step);
+        } else {
+          step();
+        }
       }
 
       function endMatch(won) {
         active = false;
         clearInterval(timer);
         clearBotAttack();
+        cancelSpin();
         $("timerTxt").classList.remove("danger");
         if (won) {
           state.wins += 1;
@@ -743,6 +830,7 @@
       function startMatch(fromRemote) {
         clearInterval(timer);
         clearBotAttack();
+        cancelSpin();
         pHp = MAX_HP; eHp = MAX_HP; streak = 0;
         active = true; checking = false; spinning = false;
         matchHintLeft = 1;
@@ -759,7 +847,7 @@
           if (!active || spinning || checking) return;
           sec -= 1;
           $("timerTxt").textContent = sec + "s";
-          if (sec <= 5) {
+          if (sec <= 5 && sec > 0) {
             $("timerTxt").classList.add("danger");
             beep(880, 0.04);
           }
@@ -805,4 +893,126 @@
       }
 
       function submitWord() {
-        if
+        if (!active || spinning || checking) return;
+        var rawInput = $("wordInput").value;
+        var guess = norm(rawInput);
+        var need = norm(targetLetter);
+
+        if (!guess || guess.length < 2) { setStatus("En az 2 harfli bir kelime yaz.", "bad"); return; }
+        if (looksLikeProperNoun(rawInput)) { setStatus("Özel isimler kabul edilmez.", "bad"); return; }
+        if (guess.charAt(0) !== need) { setStatus('Kelime "' + targetLetter + '" harfiyle başlamalı.', "bad"); return; }
+        if (guess.indexOf(banLetter) !== -1) { setStatus('Yasaklı harf "' + banLetter.toUpperCase() + '" kullanıldı!', "bad"); return; }
+        if (usedWords[guess]) { setStatus('"' + guess + '" bu maçta zaten kullanıldı.', "bad"); return; }
+
+        checking = true;
+        syncHud();
+        setStatus('"' + guess + '" kontrol ediliyor...', "");
+
+        verifyWord(guess).then(function (res) {
+          checking = false;
+          if (!active) { syncHud(); return; }
+          if (res && res.valid) {
+            acceptWord(guess);
+          } else {
+            streak = 0;
+            syncHud();
+            if (res && res.reason === "proper") setStatus("Özel isimler kabul edilmez.", "bad");
+            else setStatus('"' + guess + '" sözlükte bulunamadı.', "bad");
+          }
+        });
+      }
+
+      function setupPeer(id, hosting) {
+        if (peer) { try { peer.destroy(); } catch (e) {} }
+        if (typeof window.Peer === "undefined") {
+          $("mpStatus").textContent = "PeerJS yüklenemedi; Bot Modu aktif.";
+          return;
+        }
+        isHost = hosting;
+        peer = new window.Peer("wwd-" + id);
+        peer.on("open", function () {
+          $("mpStatus").textContent = hosting
+            ? "Oda Kodu: " + id + " (Arkadaşının bağlanması bekleniyor...)"
+            : "Bağlanıyor (" + id + ")...";
+        });
+        peer.on("connection", function (c) { conn = c; bindConn(); });
+        peer.on("error", function () {
+          $("mpStatus").textContent = "Bağlantı hatası; farklı kod dene veya Bot Modu'nda kal.";
+        });
+      }
+
+      function bindConn() {
+        clearBotAttack();
+        mpConnected = true;
+        $("mpStatus").textContent = "1v1 Bağlandı! Yeni Maç Başlat'a bas.";
+        syncHud();
+        conn.on("data", function (msg) {
+          if (!msg || !msg.type) return;
+          if (msg.type === "start") startMatch(true);
+          if (msg.type === "round" && typeof msg.idx === "number") nextRound(msg.idx);
+          if (msg.type === "hit") {
+            pHp = Math.max(0, pHp - (msg.dmg || 16));
+            shakeShell();
+            setStatus('Rakip "' + (msg.word || "") + '" yazdı! Sen -' + (msg.dmg || 16) + " HP.", "bad");
+            syncHud();
+            if (pHp <= 0) endMatch(false);
+          }
+        });
+        conn.on("close", function () {
+          mpConnected = false;
+          $("mpStatus").textContent = "Rakip ayrıldı; Bot Modu'na dönüldü.";
+          syncHud();
+          if (active) scheduleBotAttack();
+        });
+      }
+
+      $("createRoomBtn").addEventListener("click", function () {
+        var code = String(Math.floor(100000 + Math.random() * 900000));
+        $("roomCodeInput").value = code;
+        setupPeer(code, true);
+      });
+
+      $("joinRoomBtn").addEventListener("click", function () {
+        var code = String($("roomCodeInput").value || "").trim().toUpperCase();
+        if (!code) return;
+        setupPeer("g" + Math.floor(1000 + Math.random() * 9000), false);
+        if (peer) {
+          peer.on("open", function () { conn = peer.connect("wwd-" + code); bindConn(); });
+        }
+      });
+
+      $("soloModeBtn").addEventListener("click", function () {
+        mpConnected = false;
+        if (peer) { try { peer.destroy(); } catch (e) {} }
+        $("mpStatus").textContent = "Mod: Bot / Solo (Akıllı bot kurala uygun kelime yazıp saldırır)";
+        syncHud();
+        if (active) scheduleBotAttack();
+      });
+
+      $("startBtn").addEventListener("click", function () { startMatch(false); });
+      $("hitBtn").addEventListener("click", submitWord);
+      $("wordInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitWord(); });
+      $("themeBtn").addEventListener("click", function () { document.body.classList.toggle("light"); });
+
+      $("hintBtn").addEventListener("click", function () {
+        if (!active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0) return;
+        checking = true;
+        syncHud();
+        fetchHintWord(norm(targetLetter), banLetter).then(function (res) {
+          checking = false;
+          matchHintLeft -= 1;
+          state.hintBank -= 1;
+          $("hintBox").style.display = "block";
+          $("hintBox").textContent =
+            "Türkçe anlam ipucu: " + (res && res.tr ? '"' + res.tr + '" • ' : "") + (res ? res.word.length : 5) + " harf";
+          syncHud();
+        });
+      });
+
+      // Safe initial draw
+      drawWheel(0);
+      syncHud();
+    })();
+  </script>
+</body>
+</html>
