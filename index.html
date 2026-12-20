@@ -6,310 +6,169 @@
   <title>WordWheel Duel — Multiplayer Arena</title>
   <style>
     :root {
-      --bg: #0f131a;
-      --bg-2: #171d27;
-      --card: #1d2430;
-      --ink: #f4f1ea;
-      --muted: #9aa4b5;
-      --line: rgba(255, 255, 255, 0.11);
-      --amber: #f4a226;
-      --coral: #ff5c38;
-      --emerald: #2ec486;
-      --sky: #4ea8de;
+      --bg: #0f131a; --bg-2: #171d27; --card: #1d2430; --ink: #f4f1ea; --muted: #9aa4b5;
+      --line: rgba(255, 255, 255, 0.11); --amber: #f4a226; --coral: #ff5c38; --emerald: #2ec486; --sky: #4ea8de;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     body.light {
-      --bg: #efe9dc;
-      --bg-2: #e5dcc9;
-      --card: #fbf8f1;
-      --ink: #17191f;
-      --muted: #5d6270;
-      --line: rgba(23, 25, 31, 0.14);
-      --amber: #d9820b;
-      --coral: #df4726;
-      --emerald: #1f8f63;
-      --sky: #2b6cb0;
+      --bg: #efe9dc; --bg-2: #e5dcc9; --card: #fbf8f1; --ink: #17191f; --muted: #5d6270;
+      --line: rgba(23, 25, 31, 0.14); --amber: #d9820b; --coral: #df4726; --emerald: #1f8f63; --sky: #2b6cb0;
       --shadow: 0 20px 48px rgba(23, 25, 31, 0.14);
     }
     * { box-sizing: border-box; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
+      margin: 0; min-height: 100vh; color: var(--ink);
       background:
         radial-gradient(circle at 18% 12%, rgba(244, 162, 38, 0.18), transparent 42%),
         radial-gradient(circle at 82% 88%, rgba(46, 196, 134, 0.16), transparent 45%),
         linear-gradient(160deg, var(--bg), var(--bg-2));
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 14px;
+      display: flex; justify-content: center; align-items: center; padding: 14px;
     }
-    .shell {
-      width: 100%;
-      max-width: 1040px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 26px;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
+    .shell { width: 100%; max-width: 1040px; background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; }
     .shell.shake { animation: shake 0.24s ease; }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      75% { transform: translateX(6px); }
-    }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 16px 22px;
-      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      padding: 16px 22px; border-bottom: 1px solid var(--line);
       background: linear-gradient(90deg, rgba(244,162,38,0.09), transparent 50%, rgba(255,92,56,0.08));
     }
     .brand { display: flex; align-items: baseline; gap: 10px; }
     .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.4px; }
     .brand span { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--amber); }
     .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.04);
-      font-size: 13px;
-      font-weight: 800;
-    }
+    .pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); font-size: 13px; font-weight: 800; }
     .pill.em { border-color: rgba(46,196,134,0.45); color: var(--emerald); }
     .pill.combo { border-color: rgba(244,162,38,0.55); color: var(--amber); }
+    .pill.rank { border-color: rgba(78,168,222,0.5); color: var(--sky); }
 
     .mp-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px 22px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(0,0,0,0.14);
-      font-size: 13px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 22px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,0.14); font-size: 13px;
     }
     .mp-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .mp-controls input {
-      width: 120px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: rgba(0,0,0,0.25);
-      color: var(--ink);
-      font-weight: 800;
-      text-transform: uppercase;
+    .mp-controls input, .mp-controls select {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(0,0,0,0.25); color: var(--ink); font-weight: 800; font-size: 13px;
     }
+    .mp-controls input { width: 120px; text-transform: uppercase; }
+    .mp-controls select option { color: #17191f; }
+    .mp-controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 700; }
     .mp-status { font-weight: 700; color: var(--sky); }
+    .react-btn { padding: 7px 10px; font-size: 17px; background: transparent; border: 1px solid var(--line); }
 
-    .layout {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 20px;
-      padding: 22px;
-      align-items: center;
-    }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; padding: 16px; } }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 22px; align-items: center; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; padding: 16px; } .hud { grid-template-columns: 1fr; } }
 
     .wheel-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      padding: 18px;
-      border-radius: 22px;
-      border: 1px solid var(--line);
-      background: rgba(0,0,0,0.16);
+      display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px;
+      border-radius: 22px; border: 1px solid var(--line); background: rgba(0,0,0,0.16);
     }
     body.light .wheel-panel { background: rgba(0,0,0,0.03); }
     .pointer {
-      width: 0; height: 0;
-      border-left: 15px solid transparent;
-      border-right: 15px solid transparent;
-      border-top: 28px solid var(--amber);
-      margin-bottom: -24px;
-      z-index: 5;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+      width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+      border-top: 28px solid var(--amber); margin-bottom: -24px; z-index: 5; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
     }
-    .wheel-box {
-      position: relative;
-      width: 256px; height: 256px;
-      display: grid; place-items: center;
-    }
-    #wheelCanvas {
-      width: 256px; height: 256px;
-      border-radius: 50%;
-      box-shadow: 0 0 0 6px var(--ink), 0 16px 34px rgba(0,0,0,0.45);
-      display: block;
-    }
+    .wheel-box { position: relative; width: 256px; height: 256px; display: grid; place-items: center; }
+    #wheelCanvas { width: 256px; height: 256px; border-radius: 50%; box-shadow: 0 0 0 6px var(--ink), 0 16px 34px rgba(0,0,0,0.45); display: block; }
     .wheel-hub {
-      position: absolute;
-      width: 74px; height: 74px;
-      border-radius: 50%;
-      background: var(--card);
-      border: 4px solid var(--ink);
-      display: grid; place-items: center;
-      font-size: 28px; font-weight: 900;
-      color: var(--amber);
-      pointer-events: none;
+      position: absolute; width: 74px; height: 74px; border-radius: 50%; background: var(--card);
+      border: 4px solid var(--ink); display: grid; place-items: center; font-size: 28px; font-weight: 900;
+      color: var(--amber); pointer-events: none;
     }
 
-    .stage { display: flex; flex-direction: column; gap: 14px; }
+    .stage { display: flex; flex-direction: column; gap: 14px; position: relative; }
     .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
-    .hp-box {
-      padding: 11px 14px;
-      border-radius: 16px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.03);
-    }
+    .hp-box { padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
     .hp-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 7px; }
     .track { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
     body.light .track { background: rgba(0,0,0,0.12); }
     .bar { height: 100%; width: 100%; background: var(--emerald); transition: width 0.25s ease; }
     .bar.foe { background: var(--coral); }
     .timer {
-      padding: 11px 14px;
-      border-radius: 16px;
-      background: var(--amber);
-      color: #121316;
-      font-weight: 900;
-      font-size: 18px;
-      min-width: 74px;
-      text-align: center;
-      transition: background 0.2s ease, color 0.2s ease;
+      padding: 11px 14px; border-radius: 16px; background: var(--amber); color: #121316; font-weight: 900;
+      font-size: 18px; min-width: 74px; text-align: center; transition: background 0.2s ease, color 0.2s ease;
     }
-    .timer.danger {
-      background: var(--coral);
-      color: #fff;
-      animation: pulseDanger 0.6s infinite alternate;
-    }
-    @keyframes pulseDanger {
-      from { transform: scale(1); box-shadow: 0 0 0 rgba(255,92,56,0.4); }
-      to { transform: scale(1.06); box-shadow: 0 0 14px rgba(255,92,56,0.75); }
-    }
+    .timer.danger { background: var(--coral); color: #fff; animation: pulseDanger 0.6s infinite alternate; }
+    @keyframes pulseDanger { from { transform: scale(1); box-shadow: 0 0 0 rgba(255,92,56,0.4); } to { transform: scale(1.06); box-shadow: 0 0 14px rgba(255,92,56,0.75); } }
+    @media (prefers-reduced-motion: reduce) { .timer.danger, .shell.shake { animation: none; } }
 
     .rule-card {
-      padding: 15px 18px;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.03);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      padding: 15px 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.03);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
     }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .chip {
-      padding: 5px 11px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 800;
-      background: rgba(244, 162, 38, 0.16);
-      color: var(--amber);
-      border: 1px solid rgba(244, 162, 38, 0.32);
-    }
-    .chip.ban {
-      background: rgba(255, 92, 56, 0.16);
-      color: var(--coral);
-      border-color: rgba(255, 92, 56, 0.35);
-    }
-    .chip.bonus {
-      background: rgba(78, 168, 222, 0.16);
-      color: var(--sky);
-      border-color: rgba(78, 168, 222, 0.35);
-    }
+    .chip { padding: 5px 11px; border-radius: 9px; font-size: 13px; font-weight: 800; background: rgba(244,162,38,0.16); color: var(--amber); border: 1px solid rgba(244,162,38,0.32); }
+    .chip.ban { background: rgba(255,92,56,0.16); color: var(--coral); border-color: rgba(255,92,56,0.35); }
+    .chip.bonus { background: rgba(78,168,222,0.16); color: var(--sky); border-color: rgba(78,168,222,0.35); }
+    .chip.lock { background: rgba(255,255,255,0.05); color: var(--muted); border-color: var(--line); }
 
-    .hint-box {
-      display: none;
-      padding: 11px 15px;
-      border-radius: 14px;
-      background: rgba(46, 196, 134, 0.14);
-      border: 1px solid rgba(46, 196, 134, 0.38);
-      color: var(--emerald);
-      font-weight: 800;
-      font-size: 14px;
-    }
+    .hint-box { display: none; padding: 11px 15px; border-radius: 14px; background: rgba(46,196,134,0.14); border: 1px solid rgba(46,196,134,0.38); color: var(--emerald); font-weight: 800; font-size: 14px; }
 
     .play-row { display: flex; gap: 10px; }
     .play-row input {
-      flex: 1;
-      min-width: 0;
-      padding: 14px 16px;
-      border-radius: 15px;
-      border: 2px solid var(--line);
-      background: rgba(0,0,0,0.22);
-      color: var(--ink);
-      font-size: 17px;
-      font-weight: 700;
-      outline: none;
+      flex: 1; min-width: 0; padding: 14px 16px; border-radius: 15px; border: 2px solid var(--line);
+      background: rgba(0,0,0,0.22); color: var(--ink); font-size: 17px; font-weight: 700; outline: none;
     }
     body.light .play-row input { background: #fff; }
     .play-row input:focus { border-color: var(--amber); }
 
     button {
-      cursor: pointer;
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #fff;
-      background: var(--coral);
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 800;
+      color: #fff; background: var(--coral); transition: transform 0.08s ease, opacity 0.15s ease;
     }
     button:active:not(:disabled) { transform: translateY(2px); }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
     button.amber { background: var(--amber); color: #131418; }
     button.emerald { background: var(--emerald); color: #0c1812; }
     button.sky { background: var(--sky); color: #0b1620; }
     button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .status {
-      min-height: 48px;
-      padding: 12px 15px;
-      border-radius: 14px;
-      border: 1px dashed var(--line);
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.4;
-    }
+    .status { min-height: 48px; padding: 12px 15px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.4; }
     .status.ok { color: var(--emerald); border-style: solid; border-color: rgba(46,196,134,0.35); }
     .status.bad { color: var(--coral); border-style: solid; border-color: rgba(255,92,56,0.35); }
     .used-list { display: flex; gap: 6px; flex-wrap: wrap; min-height: 24px; }
-    .used-tag {
-      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: rgba(255,255,255,0.06); color: var(--muted);
+    .used-tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); }
+    .used-tag.got { background: rgba(244,162,38,0.16); color: var(--amber); }
+
+    .react-toast {
+      position: absolute; right: 6px; top: -10px; padding: 6px 12px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--line); font-weight: 800; font-size: 15px; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; z-index: 6;
     }
+    .toast {
+      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 11px 18px; border-radius: 14px;
+      background: var(--amber); color: #131418; font-weight: 900; font-size: 14px; box-shadow: var(--shadow);
+      opacity: 0; transition: opacity 0.25s ease; pointer-events: none; z-index: 50;
+    }
+
+    .profile { display: none; padding: 0 22px 22px; }
+    .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .profile-card { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); font-size: 14px; line-height: 1.6; }
+    .profile-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .profile-card ol { margin: 0; padding-left: 20px; }
+    .rankbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 6px; }
+    .rankbar > div { height: 100%; background: var(--sky); }
   </style>
 </head>
 <body>
-  <!-- Main game shell -->
   <div class="shell" id="shell">
-    <!-- Top header bar with stats and theme toggle -->
     <div class="topbar">
       <div class="brand">
         <h1>WordWheel Duel</h1>
         <span>220 HP Arena + Combo</span>
       </div>
       <div class="pills">
+        <div class="pill rank" id="rankPill">Rütbe: Bronz</div>
         <div class="pill" id="winsPill">Galibiyet: 0</div>
         <div class="pill combo" id="comboPill">Seri: 0 (x1.0)</div>
         <div class="pill em" id="bankPill">İpucu Stoğu: 1</div>
         <div class="pill" id="matchHintPill">Bu Maç İpucu: 1/1</div>
+        <div class="pill" id="seriesPill" style="display:none">Best-of-3: 0-0</div>
+        <button class="ghost" id="profileBtn" type="button">Profil</button>
         <button class="ghost" id="themeBtn" type="button">Tema</button>
       </div>
     </div>
 
-    <!-- Multiplayer control bar -->
     <div class="mp-bar">
       <div class="mp-controls">
         <button class="sky" id="createRoomBtn" type="button">1v1 Oda Kur</button>
@@ -320,9 +179,38 @@
       <div class="mp-status" id="mpStatus">Mod: Bot / Solo (Akıllı bot kurala uygun kelime yazıp saldırır)</div>
     </div>
 
-    <!-- Main game grid -->
+    <div class="mp-bar">
+      <div class="mp-controls">
+        <label>Mod
+          <select id="modeSel">
+            <option value="classic">Klasik</option>
+            <option value="ladder">Merdiven (4→11 harf)</option>
+            <option value="daily">Günlük Meydan Okuma</option>
+          </select>
+        </label>
+        <label>Bot
+          <select id="diffSel">
+            <option value="easy">Kolay</option>
+            <option value="normal" selected>Orta</option>
+            <option value="hard">Zor</option>
+          </select>
+        </label>
+        <label>Maç
+          <select id="seriesSel">
+            <option value="single">Tek maç</option>
+            <option value="bo3">Best-of-3</option>
+          </select>
+        </label>
+      </div>
+      <div class="mp-controls" id="reactRow" aria-label="Tepkiler">
+        <button class="react-btn" type="button" data-e="😂" aria-label="Gülme">😂</button>
+        <button class="react-btn" type="button" data-e="🔥" aria-label="Ateş">🔥</button>
+        <button class="react-btn" type="button" data-e="👏" aria-label="Alkış">👏</button>
+        <button class="react-btn" type="button" data-e="😎" aria-label="Havalı">😎</button>
+      </div>
+    </div>
+
     <div class="layout">
-      <!-- Spinning letter wheel panel -->
       <div class="wheel-panel">
         <div class="pointer" aria-hidden="true"></div>
         <div class="wheel-box">
@@ -330,10 +218,11 @@
           <div class="wheel-hub" id="hubLetter">?</div>
         </div>
         <button class="amber" id="startBtn" type="button" style="width:100%">Yeni Maç Başlat</button>
+        <button class="sky" id="rematchBtn" type="button" style="width:100%; display:none">Rövanş</button>
       </div>
 
-      <!-- Duel HUD & Input stage -->
       <div class="stage">
+        <div class="react-toast" id="reactToast"></div>
         <div class="hud">
           <div class="hp-box">
             <div class="hp-top"><span>SEN</span><span id="pHpTxt">220</span></div>
@@ -353,6 +242,7 @@
               <span class="chip" id="startChip">Başlangıç: -</span>
               <span class="chip ban" id="banChip">Yasak: -</span>
               <span class="chip bonus" id="bonusChip">Bonus: Standart</span>
+              <span class="chip lock" id="minChip" style="display:none">Min: 4 harf</span>
             </div>
           </div>
           <button class="emerald" id="hintBtn" type="button" disabled>İpucu (Maçta 1)</button>
@@ -369,9 +259,11 @@
         <div class="used-list" id="usedList"></div>
       </div>
     </div>
-  </div>
 
-  <!-- Deferred PeerJS so the page never renders blank even if CDN is slow/blocked -->
+    <div class="profile" id="profilePanel"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script>
     (function () {
@@ -381,8 +273,31 @@
       var LETTERS = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P","Q","R","S","T","V","W","Z"];
       var BANS = ["x","q","j","z","k","y","w"];
       var PALETTE = ["#df4726","#d9820b","#1f8f63","#2b6cb0","#7c3aed","#c026d3","#0f766e"];
+      var REACTS = ["😂","🔥","👏","😎"];
 
-      // Built-in proper noun blocklist (cities, countries, names, brands, months, days)
+      var RANKS = [
+        { n: "Bronz", min: 0 }, { n: "Gümüş", min: 3 }, { n: "Altın", min: 8 },
+        { n: "Platin", min: 15 }, { n: "Şampiyon", min: 30 }
+      ];
+      var BOT = {
+        easy:   { d0: 8000, d1: 4000, base: 11, max: 20, len: 0 },
+        normal: { d0: 6000, d1: 5500, base: 17, max: 28, len: 0 },
+        hard:   { d0: 3800, d1: 3200, base: 21, max: 34, len: 5 }
+      };
+      var MODE_LABEL = { classic: "Klasik", ladder: "Merdiven", daily: "Günlük" };
+      var ACH = {
+        first:   ["İlk Kan", "İlk kelimeni oyna"],
+        s5:      ["Ateş Hattı", "5'lik seri yap"],
+        long8:   ["Kelime Avcısı", "8+ harfli kelime yaz"],
+        q:       ["Q Ustası", "Q ile başlayan kelime yaz"],
+        late:    ["Son Nefes", "Son 2 saniyede kelime yaz"],
+        win1:    ["İlk Zafer", "İlk maçı kazan"],
+        win10:   ["Usta", "10 galibiyet"],
+        daily:   ["Günün Şampiyonu", "Günlük meydan okumayı kazan"],
+        series:  ["Seri Katili", "Best-of-3 serisi kazan"],
+        ladder8: ["Zirveye Tırman", "Merdivende 8. tura ulaş"]
+      };
+
       var PROPER_NOUNS = {
         london:1,paris:1,berlin:1,madrid:1,rome:1,tokyo:1,seoul:1,istanbul:1,ankara:1,antalya:1,
         samsun:1,izmir:1,america:1,england:1,france:1,germany:1,spain:1,italy:1,japan:1,china:1,
@@ -394,7 +309,6 @@
         york:1,texas:1,california:1,sydney:1,dubai:1,cairo:1,athens:1,moscow:1,beijing:1
       };
 
-      // Local fallback dictionary with Turkish meanings for instant bot play and offline hints
       var FALLBACK_WORDS = {
         apple:"elma", arrow:"ok", ball:"top", bank:"banka", bear:"ayı", bird:"kuş", boat:"tekne",
         book:"kitap", bridge:"köprü", castle:"kale", chair:"sandalye", cloud:"bulut", coin:"para",
@@ -409,48 +323,72 @@
         sun:"güneş", sword:"kılıç", table:"masa", tiger:"kaplan", time:"zaman", train:"tren",
         tree:"ağaç", valley:"vadi", voice:"ses", water:"su", wind:"rüzgar", wolf:"kurt",
         zebra:"zebra", zone:"bölge", lantern:"fener", compass:"pusula", summit:"zirve", vortex:"girdap",
-        quick:"hızlı", quiet:"sessiz", queen:"kraliçe", velvet:"kadife", anchor:"çapa", breeze:"esinti"
+        quick:"hızlı", quiet:"sessiz", queen:"kraliçe", velvet:"kadife", anchor:"çapa", breeze:"esinti",
+        mirror:"ayna", market:"pazar", marble:"mermer", mystery:"gizem", thunder:"gök gürültüsü",
+        treasure:"hazine", village:"köy", winter:"kış", window:"pencere", wizard:"büyücü",
+        adventure:"macera", butterfly:"kelebek", blanket:"battaniye", diamond:"elmas", dragon:"ejderha",
+        feather:"tüy", horizon:"ufuk", journey:"yolculuk", lighthouse:"deniz feneri", monster:"canavar",
+        pyramid:"piramit", rainbow:"gökkuşağı", shadow:"gölge", teacher:"öğretmen", volcano:"yanardağ"
       };
 
       var STORAGE_KEY = "wwd_mp_state_v5";
       var CACHE_KEY = "wwd_mp_cache_v5";
-      var state = { wins: 0, hintBank: 1 };
+      function defaults() {
+        return { wins: 0, hintBank: 1, losses: 0, bestStreak: 0, longestWord: "", ach: {}, board: [], daily: "" };
+      }
+      var state = defaults();
       var dictCache = {};
 
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           var p = JSON.parse(raw);
-          if (p && typeof p.wins === "number" && typeof p.hintBank === "number") state = p;
+          if (p && typeof p.wins === "number" && typeof p.hintBank === "number") {
+            var d = defaults();
+            for (var k in d) { if (p[k] !== undefined && p[k] !== null) d[k] = p[k]; }
+            if (typeof d.ach !== "object") d.ach = {};
+            if (!Array.isArray(d.board)) d.board = [];
+            state = d;
+          }
         }
         var cRaw = localStorage.getItem(CACHE_KEY);
         if (cRaw) dictCache = JSON.parse(cRaw) || {};
       } catch (e) {}
 
       var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC, streak = 0;
-      var timer = null, botTimer = null, rafId = null, fallbackSpinTimer = null;
+      var timer = null, botTimer = null, rafId = null, fallbackSpinTimer = null, reactTimer = null, toastTimer = null;
       var active = false, checking = false, spinning = false;
       var angle = 0, targetLetter = "E", banLetter = "x", bonusMode = "normal";
       var matchHintLeft = 1, usedWords = {}, matchHistory = [];
+      var curMode = "classic", curDiff = "normal", curRng = null, roundNo = 0;
+      var dealt = 0, matchBestStreak = 0, series = { me: 0, foe: 0, done: false };
+      var myRematch = false, oppRematch = false;
 
       var peer = null, conn = null, isHost = false, mpConnected = false;
 
       function $(id) { return document.getElementById(id); }
+      function rnd() { return curRng ? curRng() : Math.random(); }
+      function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+      function seededRng(str) {
+        var h = 1779033703 ^ str.length;
+        for (var i = 0; i < str.length; i++) {
+          h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+          h = (h << 13) | (h >>> 19);
+        }
+        var a = h >>> 0;
+        return function () {
+          a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
 
       function norm(s) {
-        return String(s || "")
-          .trim()
-          .toLowerCase()
-          .replace(/ı/g, "i")
-          .replace(/İ/g, "i")
-          .replace(/[^a-z]/g, "");
+        return String(s || "").trim().toLowerCase().replace(/ı/g, "i").replace(/İ/g, "i").replace(/[^a-z]/g, "");
       }
-
-      // Normalize angle into [0, 2π)
-      function normAngle(a) {
-        var r = a % TAU;
-        return r < 0 ? r + TAU : r;
-      }
+      function normAngle(a) { var r = a % TAU; return r < 0 ? r + TAU : r; }
 
       function looksLikeProperNoun(raw) {
         var trimmed = String(raw || "").trim();
@@ -473,9 +411,7 @@
           var ctx = new AC();
           var osc = ctx.createOscillator();
           var g = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.value = freq;
-          g.gain.value = 0.03;
+          osc.type = "triangle"; osc.frequency.value = freq; g.gain.value = 0.03;
           osc.connect(g); g.connect(ctx.destination);
           osc.start(); osc.stop(ctx.currentTime + dur);
         } catch (e) {}
@@ -489,6 +425,62 @@
         el.classList.add("shake");
       }
 
+      function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.style.opacity = 1;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.style.opacity = 0; }, 2600);
+      }
+
+      function unlock(id) {
+        if (!ACH[id] || state.ach[id]) return;
+        state.ach[id] = todayStr();
+        save();
+        toast("🏆 Başarım: " + ACH[id][0]);
+        renderProfile();
+      }
+
+      // ---------- Rank / profile ----------
+      function rankInfo() {
+        var idx = 0;
+        for (var i = 0; i < RANKS.length; i++) { if (state.wins >= RANKS[i].min) idx = i; }
+        var cur = RANKS[idx], next = RANKS[idx + 1] || null;
+        var pct = next ? Math.round(((state.wins - cur.min) / (next.min - cur.min)) * 100) : 100;
+        return { cur: cur, next: next, pct: pct };
+      }
+
+      function renderProfile() {
+        var panel = $("profilePanel");
+        if (!panel || panel.style.display !== "block") return;
+        var ri = rankInfo();
+        var h = '<div class="profile-grid">';
+        h += '<div class="profile-card"><h3>Rütbe: ' + ri.cur.n + '</h3>';
+        h += ri.next ? ('Sonraki: ' + ri.next.n + ' (' + state.wins + '/' + ri.next.min + ' galibiyet)') : 'En üst rütbedesin!';
+        h += '<div class="rankbar"><div style="width:' + ri.pct + '%"></div></div></div>';
+        h += '<div class="profile-card"><h3>İstatistikler</h3>Galibiyet: ' + state.wins + ' • Mağlubiyet: ' + state.losses +
+             '<br>En iyi seri: ' + state.bestStreak + '<br>En uzun kelime: ' + (state.longestWord || "-") + '</div>';
+        h += '<div class="profile-card"><h3>Yerel Liderlik (İlk 5)</h3>';
+        if (!state.board.length) h += 'Henüz maç yok.';
+        else {
+          h += '<ol>';
+          for (var i = 0; i < state.board.length; i++) {
+            var b = state.board[i];
+            h += '<li>' + Number(b.s) + ' puan • ' + (MODE_LABEL[b.m] || "Klasik") + ' • ' + String(b.d).slice(0, 10) + '</li>';
+          }
+          h += '</ol>';
+        }
+        h += '</div></div>';
+        h += '<div class="profile-card" style="margin-top:14px"><h3>Başarımlar</h3><div class="used-list">';
+        for (var id in ACH) {
+          if (state.ach[id]) h += '<span class="used-tag got" title="' + ACH[id][1] + '">🏆 ' + ACH[id][0] + '</span>';
+          else h += '<span class="used-tag" title="' + ACH[id][1] + '">🔒 ' + ACH[id][0] + ' — ' + ACH[id][1] + '</span>';
+        }
+        h += '</div></div>';
+        panel.innerHTML = h;
+      }
+
+      // ---------- Network helpers ----------
       function fetchJsonTimeout(url, ms) {
         if (typeof fetch !== "function") return Promise.resolve(null);
         var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -499,10 +491,7 @@
             if (!res.ok) return null;
             return res.json().catch(function () { return null; });
           })
-          .catch(function () {
-            if (tid) clearTimeout(tid);
-            return null;
-          });
+          .catch(function () { if (tid) clearTimeout(tid); return null; });
       }
 
       function isProperEntry(entries) {
@@ -533,21 +522,15 @@
         return fetchJsonTimeout("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), 1800)
           .then(function (data) {
             if (Array.isArray(data) && data.length > 0) {
-              if (isProperEntry(data)) {
-                dictCache[word] = false; save();
-                return { valid: false, reason: "proper" };
-              }
+              if (isProperEntry(data)) { dictCache[word] = false; save(); return { valid: false, reason: "proper" }; }
               dictCache[word] = true; save();
               return { valid: true, reason: "ok" };
             }
             return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&md=p&max=1", 1800)
               .then(function (list) {
-                if (!Array.isArray(list) || !list.length || norm(list[0].word) !== word) {
-                  return { valid: false, reason: "not_found" };
-                }
+                if (!Array.isArray(list) || !list.length || norm(list[0].word) !== word) return { valid: false, reason: "not_found" };
                 var tags = list[0].tags || [];
-                var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1;
-                if (isProp) {
+                if (tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1) {
                   dictCache[word] = false; save();
                   return { valid: false, reason: "proper" };
                 }
@@ -559,99 +542,96 @@
 
       function translateEnTr(word) {
         if (FALLBACK_WORDS[word]) return Promise.resolve(FALLBACK_WORDS[word]);
-        return fetchJsonTimeout(
-          "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|tr",
-          1800
-        ).then(function (data) {
-          return data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
-        });
+        return fetchJsonTimeout("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|tr", 1800)
+          .then(function (data) {
+            return data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
+          });
       }
 
-      function pickFallbackWord(startChar, bannedChar) {
+      function pickFallbackWord(startChar, bannedChar, minLen) {
         var keys = Object.keys(FALLBACK_WORDS).filter(function (k) {
-          return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k] && !PROPER_NOUNS[k];
+          return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k] && !PROPER_NOUNS[k] && k.length >= (minLen || 0);
         });
         return keys.length ? keys[Math.floor(Math.random() * keys.length)] : null;
       }
 
-      function fetchHintWord(startChar, bannedChar) {
-        return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&md=p&max=40", 2200)
+      function fetchHintWord(startChar, bannedChar, minLen) {
+        var need = Math.max(4, minLen || 0);
+        return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&md=p&max=60", 2200)
           .then(function (list) {
             var candidates = (Array.isArray(list) ? list : [])
               .filter(function (x) {
                 var w = norm(x.word);
                 var tags = x.tags || [];
                 var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1 || PROPER_NOUNS[w];
-                return !isProp && w.length >= 4 && w.charAt(0) === startChar && w.indexOf(bannedChar) === -1 && !usedWords[w];
+                return !isProp && w.length >= need && w.charAt(0) === startChar && w.indexOf(bannedChar) === -1 && !usedWords[w];
               })
               .map(function (x) { return norm(x.word); });
             var word = candidates[Math.floor(Math.random() * candidates.length)];
             if (!word) {
-              var fb = pickFallbackWord(startChar, bannedChar) || (startChar + "rea");
+              var fb = pickFallbackWord(startChar, bannedChar, minLen) || pickFallbackWord(startChar, bannedChar, 0) || (startChar + "rea");
               return { word: fb, tr: FALLBACK_WORDS[fb] || "" };
             }
             return translateEnTr(word).then(function (tr) { return { word: word, tr: tr }; });
           });
       }
 
+      // ---------- Rules ----------
       function getMultiplier() {
         if (streak >= 5) return 2.0;
         if (streak >= 3) return 1.5;
         if (streak >= 1) return 1.2;
         return 1.0;
       }
+      function minLen() { return curMode === "ladder" ? Math.min(11, 3 + roundNo) : 0; }
+      function curRoundSec() { return curMode === "ladder" ? Math.max(10, ROUND_SEC - Math.floor((roundNo - 1) / 2)) : ROUND_SEC; }
 
-      // Draw the wheel using the normalized rotation angle
+      function updateMinChip() {
+        var chip = $("minChip");
+        if (curMode === "ladder") {
+          chip.style.display = "";
+          chip.textContent = "Tur " + roundNo + " • Min: " + minLen() + " harf";
+        } else {
+          chip.style.display = "none";
+        }
+      }
+
+      // ---------- Wheel ----------
       function drawWheel(rad) {
         var canvas = $("wheelCanvas");
         if (!canvas || !canvas.getContext) return;
         var ctx = canvas.getContext("2d");
-        var n = LETTERS.length;
-        var cx = canvas.width / 2;
-        var cy = canvas.height / 2;
-        var r = cx - 4;
-        var arc = TAU / n;
-
+        var n = LETTERS.length, cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4, arc = TAU / n;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (var i = 0; i < n; i++) {
-          var a0 = rad + i * arc;
-          var a1 = a0 + arc;
-          ctx.beginPath();
-          ctx.moveTo(cx, cy);
-          ctx.arc(cx, cy, r, a0, a1);
-          ctx.closePath();
-          ctx.fillStyle = PALETTE[i % PALETTE.length];
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = "#121316";
-          ctx.stroke();
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(a0 + arc / 2);
-          ctx.textAlign = "right";
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "900 13px Trebuchet MS, sans-serif";
+          var a0 = rad + i * arc, a1 = a0 + arc;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a0, a1); ctx.closePath();
+          ctx.fillStyle = PALETTE[i % PALETTE.length]; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = "#121316"; ctx.stroke();
+          ctx.save(); ctx.translate(cx, cy); ctx.rotate(a0 + arc / 2);
+          ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "900 13px Trebuchet MS, sans-serif";
           ctx.fillText(LETTERS[i], r - 13, 4);
           ctx.restore();
         }
       }
 
-      // Determine exact segment index under the top pointer (3π/2 = 270°)
       function getIndexAtPointer(rad) {
-        var n = LETTERS.length;
-        var arc = TAU / n;
-        var pointerAngle = Math.PI * 1.5; // Top dead center in Canvas coordinates
-        var rel = normAngle(pointerAngle - normAngle(rad));
+        var n = LETTERS.length, arc = TAU / n;
+        var rel = normAngle(Math.PI * 1.5 - normAngle(rad));
         return Math.floor(rel / arc) % n;
       }
 
       function syncHud() {
         save();
+        var ri = rankInfo();
+        $("rankPill").textContent = "Rütbe: " + ri.cur.n;
         $("winsPill").textContent = "Galibiyet: " + state.wins;
         $("comboPill").textContent = "Seri: " + streak + " (x" + getMultiplier().toFixed(1) + ")";
         $("bankPill").textContent = "İpucu Stoğu: " + state.hintBank;
         $("matchHintPill").textContent = "Bu Maç İpucu: " + matchHintLeft + "/1";
+        var sp = $("seriesPill");
+        if ($("seriesSel").value === "bo3") { sp.style.display = ""; sp.textContent = "Best-of-3: " + series.me + "-" + series.foe; }
+        else sp.style.display = "none";
         $("pHpTxt").textContent = String(pHp);
         $("eHpTxt").textContent = String(eHp);
         $("pHpBar").style.width = Math.max(0, (pHp / MAX_HP) * 100) + "%";
@@ -660,6 +640,7 @@
         $("hitBtn").disabled = !active || spinning || checking;
         $("wordInput").disabled = !active || spinning || checking;
         $("foeLabel").textContent = mpConnected ? "ARKADAŞ" : "BOT";
+        $("diffSel").disabled = mpConnected;
       }
 
       function setStatus(msg, kind) {
@@ -669,26 +650,25 @@
       }
 
       function sendPeer(payload) {
-        if (mpConnected && conn && conn.open) {
-          try { conn.send(payload); } catch (e) {}
-        }
+        if (mpConnected && conn && conn.open) { try { conn.send(payload); } catch (e) {} }
       }
 
-      function clearBotAttack() {
-        if (botTimer) { clearTimeout(botTimer); botTimer = null; }
-      }
+      // ---------- Bot ----------
+      function clearBotAttack() { if (botTimer) { clearTimeout(botTimer); botTimer = null; } }
 
       function scheduleBotAttack() {
         clearBotAttack();
         if (!active || mpConnected) return;
-        var delayMs = 6000 + Math.floor(Math.random() * 5500);
+        var cfg = BOT[curDiff] || BOT.normal;
+        var delayMs = cfg.d0 + Math.floor(Math.random() * cfg.d1);
         botTimer = setTimeout(function () {
           if (!active || mpConnected) return;
           var need = norm(targetLetter);
-          var pick = pickFallbackWord(need, banLetter);
+          var want = Math.max(cfg.len, minLen());
+          var pick = pickFallbackWord(need, banLetter, want) || pickFallbackWord(need, banLetter, 0);
           var botWord = pick || (need + "est");
           usedWords[botWord] = true;
-          var dmg = Math.min(28, 17 + Math.max(0, botWord.length - 4) * 2);
+          var dmg = Math.min(cfg.max, cfg.base + Math.max(0, botWord.length - 4) * 2);
           pHp = Math.max(0, pHp - dmg);
           beep(300, 0.12);
           shakeShell();
@@ -700,37 +680,22 @@
       }
 
       function cancelSpin() {
-        if (rafId !== null) {
-          try { cancelAnimationFrame(rafId); } catch (e) {}
-          rafId = null;
-        }
-        if (fallbackSpinTimer !== null) {
-          clearTimeout(fallbackSpinTimer);
-          fallbackSpinTimer = null;
-        }
+        if (rafId !== null) { try { cancelAnimationFrame(rafId); } catch (e) {} rafId = null; }
+        if (fallbackSpinTimer !== null) { clearTimeout(fallbackSpinTimer); fallbackSpinTimer = null; }
       }
 
-      function spinWheel(forcedIdx, onDone) {
+      function spinWheel(onDone) {
         cancelSpin();
         spinning = true;
         syncHud();
 
-        var n = LETTERS.length;
-        var slice = TAU / n;
-        var start = normAngle(angle);
-        var idx = (typeof forcedIdx === "number" && forcedIdx >= 0 && forcedIdx < n)
-          ? forcedIdx
-          : Math.floor(Math.random() * n);
-
-        // Compute exact target angle so the center of segment `idx` aligns with 3π/2 (top pointer)
+        var n = LETTERS.length, slice = TAU / n, start = normAngle(angle);
+        var idx = Math.floor(rnd() * n);
         var targetMod = normAngle(Math.PI * 1.5 - (idx * slice + slice / 2));
         var delta = normAngle(targetMod - start);
-        var totalRotation = TAU * 4 + delta; // Always spin 4 full turns forward
+        var totalRotation = TAU * 4 + delta;
         var end = start + totalRotation;
-        var dur = 1250;
-        var t0 = Date.now();
-        var lastTick = -1;
-        var finished = false;
+        var dur = 1250, t0 = Date.now(), lastTick = -1, finished = false;
 
         function finishSpin() {
           if (finished) return;
@@ -739,13 +704,12 @@
           angle = normAngle(end);
           drawWheel(angle);
 
-          // Verify landed index directly from final normalized angle
           var landedIdx = getIndexAtPointer(angle);
           targetLetter = LETTERS[landedIdx];
-          banLetter = BANS[(landedIdx + Math.floor(Math.random() * BANS.length)) % BANS.length];
+          banLetter = BANS[(landedIdx + Math.floor(rnd() * BANS.length)) % BANS.length];
           if (banLetter === targetLetter.toLowerCase()) banLetter = "x";
 
-          var r = Math.random();
+          var r = rnd();
           bonusMode = r < 0.25 ? "long6" : (r < 0.45 ? "blitz" : "normal");
 
           $("hubLetter").textContent = targetLetter;
@@ -766,60 +730,90 @@
           var ease = 1 - Math.pow(1 - t, 3);
           angle = start + totalRotation * ease;
           drawWheel(angle);
-
           var tick = Math.floor(angle / slice);
-          if (tick !== lastTick) {
-            lastTick = tick;
-            beep(520 + (tick % 5) * 45, 0.02);
-          }
-
+          if (tick !== lastTick) { lastTick = tick; beep(520 + (tick % 5) * 45, 0.02); }
           if (t < 1) {
-            if (typeof requestAnimationFrame === "function") {
-              rafId = requestAnimationFrame(step);
-            } else {
-              fallbackSpinTimer = setTimeout(step, 16);
-            }
-          } else {
-            finishSpin();
-          }
+            if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(step);
+            else fallbackSpinTimer = setTimeout(step, 16);
+          } else finishSpin();
         }
 
-        // Safety net in case the browser throttles requestAnimationFrame in a background tab
         fallbackSpinTimer = setTimeout(finishSpin, dur + 250);
-        if (typeof requestAnimationFrame === "function") {
-          rafId = requestAnimationFrame(step);
-        } else {
-          step();
-        }
+        if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(step);
+        else step();
       }
 
+      // ---------- Match flow ----------
       function endMatch(won) {
+        if (!active) return;
         active = false;
         clearInterval(timer);
         clearBotAttack();
         cancelSpin();
         $("timerTxt").classList.remove("danger");
+
+        var extra = "";
         if (won) {
           state.wins += 1;
           state.hintBank += 1;
-          setStatus("Maraton galibiyeti! Stoğuna +1 ipucu eklendi. Kelime sayısı: " + matchHistory.length, "ok");
+          unlock("win1");
+          if (state.wins >= 10) unlock("win10");
         } else {
-          setStatus("Rakip kazandı. Kelime karnesi: " + (matchHistory.slice(-6).join(", ") || "yok"), "bad");
+          state.losses += 1;
         }
+
+        var score = dealt + (won ? 100 : 0) + matchBestStreak * 5;
+        state.board.push({ s: score, d: todayStr(), m: curMode });
+        state.board.sort(function (a, b) { return b.s - a.s; });
+        state.board = state.board.slice(0, 5);
+
+        if (curMode === "daily" && won) {
+          if (state.daily !== todayStr()) {
+            state.daily = todayStr();
+            state.hintBank += 2;
+            unlock("daily");
+            extra = " Günlük ödül: +2 ipucu!";
+          } else {
+            extra = " (Bugünün ödülünü zaten aldın.)";
+          }
+        }
+
+        var seriesMsg = "";
+        if ($("seriesSel").value === "bo3") {
+          if (won) series.me += 1; else series.foe += 1;
+          if (series.me >= 2 || series.foe >= 2) {
+            series.done = true;
+            if (series.me >= 2) { unlock("series"); seriesMsg = " SERİYİ KAZANDIN " + series.me + "-" + series.foe + "!"; }
+            else seriesMsg = " Seriyi kaybettin " + series.me + "-" + series.foe + ".";
+          } else {
+            seriesMsg = " Seri durumu: " + series.me + "-" + series.foe + ".";
+          }
+        }
+
+        setStatus(
+          (won ? "Galibiyet! Stoğuna +1 ipucu eklendi." : "Rakip kazandı.") +
+          " Puan: " + score + " • Kelime: " + matchHistory.length + "." + extra + seriesMsg,
+          won ? "ok" : "bad"
+        );
+
+        var btn = $("rematchBtn");
+        btn.style.display = "";
+        btn.textContent = ($("seriesSel").value === "bo3" && !series.done) ? "Sonraki Maç" : (series.done ? "Yeni Seri" : "Rövanş");
         syncHud();
+        renderProfile();
       }
 
-      function nextRound(forcedIdx) {
+      function nextRound() {
         clearBotAttack();
         $("hintBox").style.display = "none";
-        sec = ROUND_SEC;
+        roundNo += 1;
+        if (curMode === "ladder" && roundNo >= 8) unlock("ladder8");
+        updateMinChip();
+        sec = curRoundSec();
         $("timerTxt").textContent = sec + "s";
         $("timerTxt").classList.remove("danger");
         $("wordInput").value = "";
-        spinWheel(forcedIdx, function (pickedIdx) {
-          if (mpConnected && isHost && typeof forcedIdx !== "number") {
-            sendPeer({ type: "round", idx: pickedIdx });
-          }
+        spinWheel(function () {
           if (active) {
             try { $("wordInput").focus(); } catch (e) {}
             scheduleBotAttack();
@@ -827,20 +821,47 @@
         });
       }
 
-      function startMatch(fromRemote) {
+      function startMatch(fromRemote, cfg) {
         clearInterval(timer);
         clearBotAttack();
         cancelSpin();
-        pHp = MAX_HP; eHp = MAX_HP; streak = 0;
+
+        if (fromRemote && cfg) {
+          if (MODE_LABEL[cfg.mode]) $("modeSel").value = cfg.mode;
+          if (cfg.series === "bo3" || cfg.series === "single") $("seriesSel").value = cfg.series;
+        }
+        if (mpConnected && $("modeSel").value === "daily") $("modeSel").value = "classic";
+        curMode = $("modeSel").value;
+        curDiff = $("diffSel").value;
+        if (series.done) series = { me: 0, foe: 0, done: false };
+
+        var seed = "";
+        if (curMode === "daily") {
+          curRng = seededRng("daily-" + todayStr());
+        } else if (mpConnected) {
+          seed = (fromRemote && cfg && cfg.seed) ? String(cfg.seed) : String(Math.random()).slice(2);
+          curRng = seededRng(seed);
+        } else {
+          curRng = null;
+        }
+
+        pHp = MAX_HP; eHp = MAX_HP; streak = 0; roundNo = 0; dealt = 0; matchBestStreak = 0;
         active = true; checking = false; spinning = false;
         matchHintLeft = 1;
         usedWords = {};
         matchHistory = [];
+        myRematch = false; oppRematch = false;
+        $("rematchBtn").style.display = "none";
         $("usedList").innerHTML = "";
         $("hintBox").style.display = "none";
-        setStatus("220 HP maraton başladı! Çark dönüyor...", "");
+        updateMinChip();
+
+        var modeMsg = curMode === "daily" ? "Günlük meydan okuma (" + todayStr() + ") başladı!" :
+                      curMode === "ladder" ? "Merdiven modu: her tur kelime uzuyor, süre kısalıyor!" :
+                      "220 HP maraton başladı!";
+        setStatus(modeMsg + " Çark dönüyor...", "");
         syncHud();
-        if (mpConnected && !fromRemote) sendPeer({ type: "start" });
+        if (mpConnected && !fromRemote) sendPeer({ type: "start", mode: curMode, series: $("seriesSel").value, seed: seed });
         nextRound();
 
         timer = setInterval(function () {
@@ -863,6 +884,15 @@
         }, 1000);
       }
 
+      function requestRematch() {
+        if (active) return;
+        if (!mpConnected) { startMatch(false); return; }
+        myRematch = true;
+        sendPeer({ type: "rematch" });
+        setStatus("Rövanş isteği gönderildi, rakip bekleniyor...", "");
+        if (oppRematch && isHost) startMatch(false);
+      }
+
       function acceptWord(guess) {
         usedWords[guess] = true;
         matchHistory.push(guess);
@@ -872,10 +902,23 @@
         $("usedList").appendChild(tag);
 
         streak += 1;
+        if (streak > matchBestStreak) matchBestStreak = streak;
+        if (streak > state.bestStreak) state.bestStreak = streak;
+        if (guess.length > String(state.longestWord || "").length) state.longestWord = guess;
+
         var base = 15 + Math.max(0, guess.length - 4) * 2;
         if (bonusMode === "long6" && guess.length >= 6) base += 8;
         if (bonusMode === "blitz" && sec >= 11) base += 6;
-        var dmg = Math.min(42, Math.round(base * getMultiplier()));
+        var late = sec <= 4;
+        if (late) base += 5;
+        var dmg = Math.min(46, Math.round(base * getMultiplier()));
+        dealt += dmg;
+
+        unlock("first");
+        if (streak >= 5) unlock("s5");
+        if (guess.length >= 8) unlock("long8");
+        if (guess.charAt(0) === "q") unlock("q");
+        if (sec <= 2) unlock("late");
 
         eHp = Math.max(0, eHp - dmg);
         beep(740, 0.09);
@@ -883,9 +926,10 @@
         sendPeer({ type: "hit", word: guess, dmg: dmg });
         syncHud();
 
+        var mult = getMultiplier().toFixed(1);
         translateEnTr(guess).then(function (tr) {
           var trPart = tr ? ' ("' + tr + '")' : "";
-          setStatus('"' + guess + '"' + trPart + " → Rakibe " + dmg + " hasar! (x" + getMultiplier().toFixed(1) + ")", "ok");
+          setStatus('"' + guess + '"' + trPart + " → Rakibe " + dmg + " hasar! (x" + mult + ")" + (late ? " Kıl payı +5!" : ""), "ok");
         });
 
         if (eHp <= 0) { endMatch(true); return; }
@@ -902,6 +946,7 @@
         if (looksLikeProperNoun(rawInput)) { setStatus("Özel isimler kabul edilmez.", "bad"); return; }
         if (guess.charAt(0) !== need) { setStatus('Kelime "' + targetLetter + '" harfiyle başlamalı.', "bad"); return; }
         if (guess.indexOf(banLetter) !== -1) { setStatus('Yasaklı harf "' + banLetter.toUpperCase() + '" kullanıldı!', "bad"); return; }
+        if (guess.length < minLen()) { setStatus("Bu turda en az " + minLen() + " harfli kelime gerekli.", "bad"); return; }
         if (usedWords[guess]) { setStatus('"' + guess + '" bu maçta zaten kullanıldı.', "bad"); return; }
 
         checking = true;
@@ -922,6 +967,25 @@
         });
       }
 
+      // ---------- Reactions ----------
+      function showReact(who, e) {
+        var el = $("reactToast");
+        el.textContent = who + ": " + e;
+        el.style.opacity = 1;
+        clearTimeout(reactTimer);
+        reactTimer = setTimeout(function () { el.style.opacity = 0; }, 1800);
+      }
+
+      function sendReact(e) {
+        if (REACTS.indexOf(e) === -1) return;
+        showReact("Sen", e);
+        if (mpConnected) sendPeer({ type: "react", e: e });
+        else if (active) {
+          setTimeout(function () { showReact("Bot", REACTS[Math.floor(Math.random() * REACTS.length)]); }, 700);
+        }
+      }
+
+      // ---------- Multiplayer ----------
       function setupPeer(id, hosting) {
         if (peer) { try { peer.destroy(); } catch (e) {} }
         if (typeof window.Peer === "undefined") {
@@ -944,16 +1008,23 @@
       function bindConn() {
         clearBotAttack();
         mpConnected = true;
-        $("mpStatus").textContent = "1v1 Bağlandı! Yeni Maç Başlat'a bas.";
+        $("mpStatus").textContent = "1v1 Bağlandı! Yeni Maç Başlat'a bas. Aynı tohumla aynı harfler gelir.";
         syncHud();
         conn.on("data", function (msg) {
           if (!msg || !msg.type) return;
-          if (msg.type === "start") startMatch(true);
-          if (msg.type === "round" && typeof msg.idx === "number") nextRound(msg.idx);
-          if (msg.type === "hit") {
-            pHp = Math.max(0, pHp - (msg.dmg || 16));
+          if (msg.type === "start") startMatch(true, msg);
+          else if (msg.type === "react") { if (REACTS.indexOf(msg.e) !== -1) showReact("Rakip", msg.e); }
+          else if (msg.type === "rematch") {
+            oppRematch = true;
+            setStatus("Rakip rövanş istiyor!", "");
+            if (myRematch && isHost && !active) startMatch(false);
+          }
+          else if (msg.type === "hit") {
+            if (!active) return;
+            var dmg = Math.max(0, Math.min(60, Number(msg.dmg) || 16));
+            pHp = Math.max(0, pHp - dmg);
             shakeShell();
-            setStatus('Rakip "' + (msg.word || "") + '" yazdı! Sen -' + (msg.dmg || 16) + " HP.", "bad");
+            setStatus('Rakip "' + String(msg.word || "").replace(/[^a-z]/gi, "").slice(0, 20) + '" yazdı! Sen -' + dmg + " HP.", "bad");
             syncHud();
             if (pHp <= 0) endMatch(false);
           }
@@ -966,6 +1037,7 @@
         });
       }
 
+      // ---------- Events ----------
       $("createRoomBtn").addEventListener("click", function () {
         var code = String(Math.floor(100000 + Math.random() * 900000));
         $("roomCodeInput").value = code;
@@ -990,15 +1062,32 @@
       });
 
       $("startBtn").addEventListener("click", function () { startMatch(false); });
+      $("rematchBtn").addEventListener("click", requestRematch);
       $("hitBtn").addEventListener("click", submitWord);
       $("wordInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitWord(); });
       $("themeBtn").addEventListener("click", function () { document.body.classList.toggle("light"); });
+
+      $("profileBtn").addEventListener("click", function () {
+        var p = $("profilePanel");
+        p.style.display = p.style.display === "block" ? "none" : "block";
+        renderProfile();
+      });
+
+      $("seriesSel").addEventListener("change", function () {
+        series = { me: 0, foe: 0, done: false };
+        syncHud();
+      });
+
+      var reactBtns = document.querySelectorAll(".react-btn");
+      for (var rb = 0; rb < reactBtns.length; rb++) {
+        reactBtns[rb].addEventListener("click", function () { sendReact(this.getAttribute("data-e")); });
+      }
 
       $("hintBtn").addEventListener("click", function () {
         if (!active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0) return;
         checking = true;
         syncHud();
-        fetchHintWord(norm(targetLetter), banLetter).then(function (res) {
+        fetchHintWord(norm(targetLetter), banLetter, minLen()).then(function (res) {
           checking = false;
           matchHintLeft -= 1;
           state.hintBank -= 1;
@@ -1009,7 +1098,6 @@
         });
       });
 
-      // Safe initial draw
       drawWheel(0);
       syncHud();
     })();
