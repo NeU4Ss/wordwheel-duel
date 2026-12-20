@@ -3,52 +3,93 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WordWheel Duel — Multiplayer Arena</title>
+  <title>WordWheel Duel</title>
   <style>
     :root {
-      --bg: #0f131a; --bg-2: #171d27; --card: #1d2430; --ink: #f4f1ea; --muted: #9aa4b5;
-      --line: rgba(255, 255, 255, 0.11); --amber: #f4a226; --coral: #ff5c38; --emerald: #2ec486; --sky: #4ea8de;
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      --bg: #0c1018; --bg-2: #141a26; --card: #1a2230; --card-2: #212b3d; --ink: #f4f1ea; --muted: #9aa4b5;
+      --line: rgba(255,255,255,0.11); --amber: #f4a226; --coral: #ff5c38; --emerald: #2ec486; --sky: #4ea8de; --violet: #8b5cf6;
+      --shadow: 0 24px 60px rgba(0,0,0,0.5); --wheel: clamp(230px, 21vw, 330px);
     }
     body.light {
-      --bg: #efe9dc; --bg-2: #e5dcc9; --card: #fbf8f1; --ink: #17191f; --muted: #5d6270;
-      --line: rgba(23, 25, 31, 0.14); --amber: #d9820b; --coral: #df4726; --emerald: #1f8f63; --sky: #2b6cb0;
-      --shadow: 0 20px 48px rgba(23, 25, 31, 0.14);
+      --bg: #efe9dc; --bg-2: #e5dcc9; --card: #fbf8f1; --card-2: #f1ead9; --ink: #17191f; --muted: #5d6270;
+      --line: rgba(23,25,31,0.14); --amber: #d9820b; --coral: #df4726; --emerald: #1f8f63; --sky: #2b6cb0; --violet: #6d3fd1;
+      --shadow: 0 20px 48px rgba(23,25,31,0.14);
     }
     * { box-sizing: border-box; font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+    [hidden] { display: none !important; }
     body {
       margin: 0; min-height: 100vh; color: var(--ink);
       background:
-        radial-gradient(circle at 18% 12%, rgba(244, 162, 38, 0.18), transparent 42%),
-        radial-gradient(circle at 82% 88%, rgba(46, 196, 134, 0.16), transparent 45%),
+        radial-gradient(circle at 12% 10%, rgba(244,162,38,0.20), transparent 40%),
+        radial-gradient(circle at 90% 90%, rgba(46,196,134,0.16), transparent 42%),
+        radial-gradient(circle at 80% 8%, rgba(139,92,246,0.14), transparent 38%),
         linear-gradient(160deg, var(--bg), var(--bg-2));
-      display: flex; justify-content: center; align-items: center; padding: 14px;
+      background-attachment: fixed;
     }
-    .shell { width: 100%; max-width: 1040px; background: var(--card); border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow); overflow: hidden; }
-    .shell.shake { animation: shake 0.24s ease; }
-    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-      padding: 16px 22px; border-bottom: 1px solid var(--line);
-      background: linear-gradient(90deg, rgba(244,162,38,0.09), transparent 50%, rgba(255,92,56,0.08));
+    body[data-play="solo"] .mp-only { display: none !important; }
+    body[data-play="multi"] .solo-only { display: none !important; }
+
+    .screen { width: 100%; min-height: 100vh; padding: 14px clamp(10px, 2vw, 28px); }
+
+    /* ---------- Menu ---------- */
+    #menu { position: relative; overflow: hidden; display: flex; }
+    .menu-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .disc {
+      position: absolute; right: -14vmin; top: 50%; width: 88vmin; height: 88vmin; margin-top: -44vmin; border-radius: 50%;
+      background: conic-gradient(#df4726, #d9820b, #1f8f63, #2b6cb0, #7c3aed, #c026d3, #0f766e, #df4726);
+      opacity: 0.16; animation: spin 60s linear infinite;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .menu-wrap {
+      position: relative; z-index: 1; width: 100%; max-width: 1500px; margin: 0 auto;
+      display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr); gap: clamp(16px, 3vw, 40px); align-items: center;
+    }
+    @media (max-width: 900px) { .menu-wrap { grid-template-columns: 1fr; } }
+    .logo { margin: 0; font-size: clamp(44px, 8vw, 96px); line-height: 0.95; letter-spacing: -2px; font-weight: 900; }
+    .logo span { color: var(--amber); }
+    .logo small { display: block; margin-top: 10px; font-size: clamp(14px, 1.6vw, 20px); letter-spacing: 0; color: var(--muted); font-weight: 600; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: var(--shadow); }
+    .panel h2, .panel h3 { margin: 0 0 12px; }
+    .name-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .name-row input {
+      flex: 1; min-width: 160px; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line);
+      background: rgba(0,0,0,0.22); color: var(--ink); font-size: 17px; font-weight: 700; outline: none;
+    }
+    body.light .name-row input, body.light .play-row input { background: #fff; }
+    .name-row input:focus { border-color: var(--amber); }
+    .err { min-height: 18px; margin: 8px 0 0; font-size: 13px; color: var(--coral); font-weight: 700; }
+    .hello { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-weight: 800; }
+    .hello .who { font-size: 20px; }
+    .mode-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .mode-cards { grid-template-columns: 1fr; } }
+    .mode-card {
+      text-align: left; padding: 22px 20px; border-radius: 20px; border: 1px solid var(--line); color: var(--ink);
+      display: flex; flex-direction: column; gap: 8px; min-height: 150px; transition: transform .12s ease, border-color .12s ease;
+    }
+    .mode-card:hover { transform: translateY(-3px); }
+    .mode-card.solo { background: linear-gradient(150deg, rgba(244,162,38,0.28), rgba(255,92,56,0.16)); border-color: rgba(244,162,38,0.55); }
+    .mode-card.multi { background: linear-gradient(150deg, rgba(78,168,222,0.28), rgba(139,92,246,0.2)); border-color: rgba(78,168,222,0.55); }
+    .mode-card b { font-size: 24px; letter-spacing: -0.5px; }
+    .mode-card span { font-size: 14px; color: var(--muted); font-weight: 600; line-height: 1.4; }
+    .mode-card i { font-style: normal; font-size: 34px; }
+
+    /* ---------- Game ---------- */
+    #game { display: flex; flex-direction: column; gap: 12px; }
+    .bar-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 18px; }
     .brand { display: flex; align-items: baseline; gap: 10px; }
     .brand h1 { margin: 0; font-size: 22px; letter-spacing: -0.4px; }
-    .brand span { font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--amber); }
+    .brand span { font-size: 12px; font-weight: 800; color: var(--amber); }
     .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,0.04); font-size: 13px; font-weight: 800; }
     .pill.em { border-color: rgba(46,196,134,0.45); color: var(--emerald); }
     .pill.combo { border-color: rgba(244,162,38,0.55); color: var(--amber); }
     .pill.rank { border-color: rgba(78,168,222,0.5); color: var(--sky); }
 
-    .mp-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-      padding: 12px 22px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,0.14); font-size: 13px;
-    }
+    .mp-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 18px; font-size: 13px; }
     .mp-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .mp-controls input, .mp-controls select {
-      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line);
-      background: rgba(0,0,0,0.25); color: var(--ink); font-weight: 800; font-size: 13px;
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,0.25); color: var(--ink); font-weight: 800; font-size: 13px;
     }
     .mp-controls input { width: 120px; text-transform: uppercase; }
     .mp-controls select option { color: #17191f; }
@@ -56,143 +97,181 @@
     .mp-status { font-weight: 700; color: var(--sky); }
     .react-btn { padding: 7px 10px; font-size: 17px; background: transparent; border: 1px solid var(--line); }
 
-    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 20px; padding: 22px; align-items: center; }
-    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; padding: 16px; } .hud { grid-template-columns: 1fr; } }
-
-    .wheel-panel {
-      display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px;
-      border-radius: 22px; border: 1px solid var(--line); background: rgba(0,0,0,0.16);
+    .layout {
+      flex: 1; display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr) minmax(250px, 340px);
+      gap: clamp(12px, 1.6vw, 22px); align-items: start;
     }
-    body.light .wheel-panel { background: rgba(0,0,0,0.03); }
+    @media (max-width: 1150px) { .layout { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); } .side { grid-column: 1 / -1; } }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .hud { grid-template-columns: 1fr !important; } }
+
+    .wheel-panel, .side .card, .stage-card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
+    .wheel-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px; }
     .pointer {
       width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
       border-top: 28px solid var(--amber); margin-bottom: -24px; z-index: 5; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
     }
-    .wheel-box { position: relative; width: 256px; height: 256px; display: grid; place-items: center; }
-    #wheelCanvas { width: 256px; height: 256px; border-radius: 50%; box-shadow: 0 0 0 6px var(--ink), 0 16px 34px rgba(0,0,0,0.45); display: block; }
+    .wheel-box { position: relative; width: var(--wheel); height: var(--wheel); display: grid; place-items: center; }
+    #wheelCanvas { width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 6px var(--ink), 0 16px 34px rgba(0,0,0,0.45); display: block; }
     .wheel-hub {
-      position: absolute; width: 74px; height: 74px; border-radius: 50%; background: var(--card);
-      border: 4px solid var(--ink); display: grid; place-items: center; font-size: 28px; font-weight: 900;
-      color: var(--amber); pointer-events: none;
+      position: absolute; width: 27%; height: 27%; border-radius: 50%; background: var(--card); border: 4px solid var(--ink);
+      display: grid; place-items: center; font-size: clamp(24px, 2.4vw, 34px); font-weight: 900; color: var(--amber); pointer-events: none;
     }
 
-    .stage { display: flex; flex-direction: column; gap: 14px; position: relative; }
+    .stage { display: flex; flex-direction: column; gap: 14px; position: relative; min-width: 0; }
+    .stage-card { padding: 16px 18px; }
     .hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
-    .hp-box { padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
-    .hp-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 7px; }
-    .track { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .hp-box { padding: 11px 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); min-width: 0; }
+    .hp-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 800; margin-bottom: 7px; }
+    .hp-top span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track { height: 12px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
     body.light .track { background: rgba(0,0,0,0.12); }
     .bar { height: 100%; width: 100%; background: var(--emerald); transition: width 0.25s ease; }
     .bar.foe { background: var(--coral); }
-    .timer {
-      padding: 11px 14px; border-radius: 16px; background: var(--amber); color: #121316; font-weight: 900;
-      font-size: 18px; min-width: 74px; text-align: center; transition: background 0.2s ease, color 0.2s ease;
-    }
+    .timer { padding: 11px 14px; border-radius: 16px; background: var(--amber); color: #121316; font-weight: 900; font-size: 20px; min-width: 78px; text-align: center; transition: background .2s ease, color .2s ease; }
     .timer.danger { background: var(--coral); color: #fff; animation: pulseDanger 0.6s infinite alternate; }
-    @keyframes pulseDanger { from { transform: scale(1); box-shadow: 0 0 0 rgba(255,92,56,0.4); } to { transform: scale(1.06); box-shadow: 0 0 14px rgba(255,92,56,0.75); } }
-    @media (prefers-reduced-motion: reduce) { .timer.danger, .shell.shake { animation: none; } }
+    @keyframes pulseDanger { from { transform: scale(1); } to { transform: scale(1.06); box-shadow: 0 0 14px rgba(255,92,56,0.75); } }
+    .shell-shake { animation: shake 0.24s ease; }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    @media (prefers-reduced-motion: reduce) { .timer.danger, .shell-shake, .disc { animation: none; } }
 
-    .rule-card {
-      padding: 15px 18px; border-radius: 18px; border: 1px solid var(--line); background: rgba(255,255,255,0.03);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
+    .rule-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .cap { font-size: 11px; letter-spacing: 1px; color: var(--muted); font-weight: 800; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
     .chip { padding: 5px 11px; border-radius: 9px; font-size: 13px; font-weight: 800; background: rgba(244,162,38,0.16); color: var(--amber); border: 1px solid rgba(244,162,38,0.32); }
     .chip.ban { background: rgba(255,92,56,0.16); color: var(--coral); border-color: rgba(255,92,56,0.35); }
     .chip.bonus { background: rgba(78,168,222,0.16); color: var(--sky); border-color: rgba(78,168,222,0.35); }
     .chip.lock { background: rgba(255,255,255,0.05); color: var(--muted); border-color: var(--line); }
-
     .hint-box { display: none; padding: 11px 15px; border-radius: 14px; background: rgba(46,196,134,0.14); border: 1px solid rgba(46,196,134,0.38); color: var(--emerald); font-weight: 800; font-size: 14px; }
 
     .play-row { display: flex; gap: 10px; }
-    .play-row input {
-      flex: 1; min-width: 0; padding: 14px 16px; border-radius: 15px; border: 2px solid var(--line);
-      background: rgba(0,0,0,0.22); color: var(--ink); font-size: 17px; font-weight: 700; outline: none;
-    }
-    body.light .play-row input { background: #fff; }
+    .play-row input { flex: 1; min-width: 0; padding: 15px 16px; border-radius: 15px; border: 2px solid var(--line); background: rgba(0,0,0,0.22); color: var(--ink); font-size: 18px; font-weight: 700; outline: none; }
     .play-row input:focus { border-color: var(--amber); }
 
-    button {
-      cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 800;
-      color: #fff; background: var(--coral); transition: transform 0.08s ease, opacity 0.15s ease;
-    }
+    button { cursor: pointer; border: 0; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 800; color: #fff; background: var(--coral); transition: transform .08s ease, opacity .15s ease; }
     button:active:not(:disabled) { transform: translateY(2px); }
     button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
     button.amber { background: var(--amber); color: #131418; }
     button.emerald { background: var(--emerald); color: #0c1812; }
     button.sky { background: var(--sky); color: #0b1620; }
     button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    button.sm { padding: 6px 10px; font-size: 12px; }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
 
-    .status { min-height: 48px; padding: 12px 15px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .status { min-height: 52px; padding: 12px 15px; border-radius: 14px; border: 1px dashed var(--line); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.4; }
     .status.ok { color: var(--emerald); border-style: solid; border-color: rgba(46,196,134,0.35); }
     .status.bad { color: var(--coral); border-style: solid; border-color: rgba(255,92,56,0.35); }
     .used-list { display: flex; gap: 6px; flex-wrap: wrap; min-height: 24px; }
     .used-tag { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.06); color: var(--muted); }
     .used-tag.got { background: rgba(244,162,38,0.16); color: var(--amber); }
 
-    .react-toast {
-      position: absolute; right: 6px; top: -10px; padding: 6px 12px; border-radius: 999px; background: var(--card);
-      border: 1px solid var(--line); font-weight: 800; font-size: 15px; opacity: 0; transition: opacity 0.25s ease; pointer-events: none; z-index: 6;
-    }
-    .toast {
-      position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 11px 18px; border-radius: 14px;
-      background: var(--amber); color: #131418; font-weight: 900; font-size: 14px; box-shadow: var(--shadow);
-      opacity: 0; transition: opacity 0.25s ease; pointer-events: none; z-index: 50;
-    }
+    .side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .side .card { padding: 16px; }
+    .card-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .card-h h3 { margin: 0; font-size: 16px; }
+    .lb-row { display: grid; grid-template-columns: 28px 1fr auto auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 10px; font-size: 14px; font-weight: 700; }
+    .lb-row:nth-child(odd) { background: rgba(255,255,255,0.04); }
+    .lb-row.me { outline: 1px solid var(--amber); background: rgba(244,162,38,0.12); }
+    .lb-row .pos { color: var(--amber); font-weight: 900; }
+    .lb-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-row .tier { font-size: 11px; color: var(--sky); }
+    .lb-row .pt { font-weight: 900; }
+    .src { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 
-    .profile { display: none; padding: 0 22px 22px; }
+    .react-toast { position: absolute; right: 6px; top: -12px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-weight: 800; font-size: 15px; opacity: 0; transition: opacity .25s ease; pointer-events: none; z-index: 6; }
+    .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); padding: 11px 18px; border-radius: 14px; background: var(--amber); color: #131418; font-weight: 900; font-size: 14px; box-shadow: var(--shadow); opacity: 0; transition: opacity .25s ease; pointer-events: none; z-index: 50; }
+
+    .profile { display: none; padding: 16px 18px; }
     .profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .profile-card { padding: 14px 16px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); font-size: 14px; line-height: 1.6; }
     .profile-card h3 { margin: 0 0 8px; font-size: 15px; }
-    .profile-card ol { margin: 0; padding-left: 20px; }
     .rankbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 6px; }
     .rankbar > div { height: 100%; background: var(--sky); }
   </style>
 </head>
-<body>
-  <div class="shell" id="shell">
-    <div class="topbar">
+<body data-play="solo">
+
+  <!-- ============ MENÜ ============ -->
+  <main class="screen" id="menu">
+    <div class="menu-bg" aria-hidden="true"><div class="disc"></div></div>
+    <div class="menu-wrap">
+      <section>
+        <h1 class="logo">Word<span>Wheel</span> Duel<small>Çarkı çevir, kelimeyi yaz, rakibin canını bitir.</small></h1>
+
+        <div class="panel" id="nameCard" style="margin-top:26px; max-width:560px" hidden>
+          <h2>Oyuncu adın</h2>
+          <div class="name-row">
+            <input id="nameInput" type="text" maxlength="14" placeholder="3-14 karakter (harf, rakam, _ -)" autocomplete="off" />
+            <button class="amber" id="saveNameBtn" type="button">Kaydet ve Gir</button>
+          </div>
+          <div style="margin-top:10px"><button class="ghost" id="guestBtn" type="button">Adsız devam et (misafir)</button></div>
+          <p class="err" id="nameErr" role="alert"></p>
+        </div>
+
+        <div id="homeCard" style="margin-top:26px; max-width:720px" hidden>
+          <div class="hello">
+            <div><div class="who" id="helloName">Merhaba</div><div class="cap" id="helloRank"></div></div>
+            <div><button class="ghost sm" id="renameBtn" type="button">Adı değiştir</button> <button class="ghost sm" id="menuThemeBtn" type="button">Tema</button></div>
+          </div>
+          <div class="mode-cards">
+            <button class="mode-card solo" id="soloCard" type="button"><i>🤖</i><b>Tek Kişilik</b><span>Botla düello. Kolay'dan Usta'ya dört seviye, merdiven ve günlük meydan okuma.</span></button>
+            <button class="mode-card multi" id="multiCard" type="button"><i>⚔️</i><b>Çok Oyunculu</b><span>Oda kur, kodu arkadaşına ver. İkiniz de aynı harfleri görürsünüz, isimler karşılıklı görünür.</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Sıralama">
+        <div class="card-h"><h2 style="margin:0">Sıralama</h2><button class="ghost sm" id="refreshMenuBoard" type="button">Yenile</button></div>
+        <div id="menuBoard"></div>
+        <p class="src" id="menuBoardSrc"></p>
+      </section>
+    </div>
+  </main>
+
+  <!-- ============ OYUN ============ -->
+  <div class="screen" id="game" hidden>
+    <div class="bar-card topbar">
       <div class="brand">
         <h1>WordWheel Duel</h1>
-        <span>220 HP Arena + Combo</span>
+        <span id="playerTag">-</span>
       </div>
       <div class="pills">
-        <div class="pill rank" id="rankPill">Rütbe: Bronz</div>
+        <div class="pill rank" id="rankPill">Bronz</div>
+        <div class="pill" id="pointPill">0 puan</div>
         <div class="pill" id="winsPill">Galibiyet: 0</div>
         <div class="pill combo" id="comboPill">Seri: 0 (x1.0)</div>
-        <div class="pill em" id="bankPill">İpucu Stoğu: 1</div>
-        <div class="pill" id="matchHintPill">Bu Maç İpucu: 1/1</div>
+        <div class="pill em" id="bankPill">İpucu: 1</div>
+        <div class="pill" id="matchHintPill">Bu maç: 1/1</div>
         <div class="pill" id="seriesPill" style="display:none">Best-of-3: 0-0</div>
+        <button class="ghost" id="menuBtn" type="button">Ana Menü</button>
         <button class="ghost" id="profileBtn" type="button">Profil</button>
         <button class="ghost" id="themeBtn" type="button">Tema</button>
       </div>
     </div>
 
-    <div class="mp-bar">
+    <div class="bar-card mp-bar mp-only">
       <div class="mp-controls">
-        <button class="sky" id="createRoomBtn" type="button">1v1 Oda Kur</button>
-        <input id="roomCodeInput" type="text" maxlength="6" placeholder="ODA KODU" />
+        <button class="sky" id="createRoomBtn" type="button">Oda Kur</button>
+        <input id="roomCodeInput" type="text" maxlength="6" placeholder="ODA KODU" aria-label="Oda kodu" />
         <button class="ghost" id="joinRoomBtn" type="button">Odaya Katıl</button>
-        <button class="ghost" id="soloModeBtn" type="button">Bot Modu</button>
       </div>
-      <div class="mp-status" id="mpStatus">Mod: Bot / Solo (Akıllı bot kurala uygun kelime yazıp saldırır)</div>
+      <div class="mp-status" id="mpStatus">Oda kur ya da arkadaşının kodunu gir.</div>
     </div>
 
-    <div class="mp-bar">
+    <div class="bar-card mp-bar">
       <div class="mp-controls">
         <label>Mod
           <select id="modeSel">
             <option value="classic">Klasik</option>
             <option value="ladder">Merdiven (4→11 harf)</option>
-            <option value="daily">Günlük Meydan Okuma</option>
+            <option value="daily" id="dailyOpt">Günlük Meydan Okuma</option>
           </select>
         </label>
-        <label>Bot
+        <label class="solo-only">Bot
           <select id="diffSel">
             <option value="easy">Kolay</option>
             <option value="normal" selected>Orta</option>
             <option value="hard">Zor</option>
+            <option value="master">Usta</option>
           </select>
         </label>
         <label>Maç
@@ -210,34 +289,38 @@
       </div>
     </div>
 
+    <div class="bar-card profile" id="profilePanel"></div>
+
     <div class="layout">
       <div class="wheel-panel">
         <div class="pointer" aria-hidden="true"></div>
         <div class="wheel-box">
-          <canvas id="wheelCanvas" width="256" height="256"></canvas>
+          <canvas id="wheelCanvas" width="360" height="360"></canvas>
           <div class="wheel-hub" id="hubLetter">?</div>
         </div>
-        <button class="amber" id="startBtn" type="button" style="width:100%">Yeni Maç Başlat</button>
+        <button class="amber" id="startBtn" type="button" style="width:100%; padding:13px">Yeni Maç Başlat</button>
         <button class="sky" id="rematchBtn" type="button" style="width:100%; display:none">Rövanş</button>
       </div>
 
-      <div class="stage">
+      <div class="stage" id="stage">
         <div class="react-toast" id="reactToast"></div>
-        <div class="hud">
-          <div class="hp-box">
-            <div class="hp-top"><span>SEN</span><span id="pHpTxt">220</span></div>
-            <div class="track"><div class="bar" id="pHpBar"></div></div>
-          </div>
-          <div class="timer" id="timerTxt">18s</div>
-          <div class="hp-box">
-            <div class="hp-top"><span id="foeLabel">BOT</span><span id="eHpTxt">220</span></div>
-            <div class="track"><div class="bar foe" id="eHpBar"></div></div>
+        <div class="stage-card">
+          <div class="hud">
+            <div class="hp-box">
+              <div class="hp-top"><span id="meLabel">SEN</span><span id="pHpTxt">220</span></div>
+              <div class="track"><div class="bar" id="pHpBar"></div></div>
+            </div>
+            <div class="timer" id="timerTxt">18s</div>
+            <div class="hp-box">
+              <div class="hp-top"><span id="foeLabel">BOT</span><span id="eHpTxt">220</span></div>
+              <div class="track"><div class="bar foe" id="eHpBar"></div></div>
+            </div>
           </div>
         </div>
 
-        <div class="rule-card">
+        <div class="stage-card rule-card">
           <div>
-            <div style="font-size:11px; letter-spacing:1px; color:var(--muted); font-weight:800;">TUR KURALI</div>
+            <div class="cap">TUR KURALI</div>
             <div class="chips">
               <span class="chip" id="startChip">Başlangıç: -</span>
               <span class="chip ban" id="banChip">Yasak: -</span>
@@ -245,44 +328,64 @@
               <span class="chip lock" id="minChip" style="display:none">Min: 4 harf</span>
             </div>
           </div>
-          <button class="emerald" id="hintBtn" type="button" disabled>İpucu (Maçta 1)</button>
+          <button class="emerald" id="hintBtn" type="button" disabled>İpucu</button>
         </div>
 
         <div class="hint-box" id="hintBox"></div>
 
         <div class="play-row">
-          <input id="wordInput" type="text" placeholder="Özel isim yasak • Cins isim yaz..." disabled autocomplete="off" />
-          <button id="hitBtn" type="button" disabled>Saldır</button>
+          <input id="wordInput" type="text" placeholder="İngilizce cins isim yaz (büyük/küçük harf fark etmez)" disabled autocomplete="off" />
+          <button id="hitBtn" type="button" disabled style="padding:0 22px">Saldır</button>
         </div>
 
-        <div class="status" id="statusBox">220 HP maraton: Seri yaptıkça hasar artar, özel isimler kabul edilmez.</div>
-        <div class="used-list" id="usedList"></div>
+        <div class="status" id="statusBox">Seri yaptıkça hasar artar. Özel isimler (şehir, ülke, kişi adı) kabul edilmez.</div>
       </div>
-    </div>
 
-    <div class="profile" id="profilePanel"></div>
+      <aside class="side">
+        <div class="card">
+          <div class="card-h"><h3>Sıralama</h3><button class="ghost sm" id="refreshSideBoard" type="button">Yenile</button></div>
+          <div id="sideBoard"></div>
+          <p class="src" id="sideBoardSrc"></p>
+        </div>
+        <div class="card">
+          <div class="card-h"><h3>Bu maçın kelimeleri</h3></div>
+          <div class="used-list" id="usedList"></div>
+        </div>
+      </aside>
+    </div>
   </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script>
     (function () {
-      var MAX_HP = 220;
-      var ROUND_SEC = 18;
-      var TAU = Math.PI * 2;
+      /* ======================================================================
+         AYARLAR (CONFIG)
+         Kullanıcı kayıtları ve sıralama için:
+         - DB_URL boşsa: kayıtlar sadece bu tarayıcıda tutulur (localStorage),
+           sıralamada yalnızca bu cihazda oynayan adlar görünür.
+         - DB_URL doluysa: tüm oyuncular ortak sıralamayı görür.
+           Örnek: Firebase Realtime Database kur, "Rules" kısmını geliştirme için
+           {".read": true, ".write": true} yap ve adresi buraya yaz:
+           DB_URL: "https://PROJE-ADIN-default-rtdb.firebaseio.com"
+         ====================================================================== */
+      var CONFIG = { DB_URL: "" };
+
+      var MAX_HP = 220, ROUND_SEC = 18, TAU = Math.PI * 2;
       var LETTERS = ["A","B","C","D","E","F","G","H","I","L","M","N","O","P","Q","R","S","T","V","W","Z"];
       var BANS = ["x","q","j","z","k","y","w"];
       var PALETTE = ["#df4726","#d9820b","#1f8f63","#2b6cb0","#7c3aed","#c026d3","#0f766e"];
       var REACTS = ["😂","🔥","👏","😎"];
-
       var RANKS = [
-        { n: "Bronz", min: 0 }, { n: "Gümüş", min: 3 }, { n: "Altın", min: 8 },
-        { n: "Platin", min: 15 }, { n: "Şampiyon", min: 30 }
+        { n: "Bronz", min: 0 }, { n: "Gümüş", min: 100 }, { n: "Altın", min: 250 },
+        { n: "Platin", min: 500 }, { n: "Şampiyon", min: 900 }
       ];
       var BOT = {
-        easy:   { d0: 8000, d1: 4000, base: 11, max: 20, len: 0 },
-        normal: { d0: 6000, d1: 5500, base: 17, max: 28, len: 0 },
-        hard:   { d0: 3800, d1: 3200, base: 21, max: 34, len: 5 }
+        easy:   { label: "Kolay", d0: 7000, d1: 3500, base: 13, max: 22, len: 0, miss: 0.25, combo: false, win: 10 },
+        normal: { label: "Orta",  d0: 4200, d1: 3000, base: 19, max: 32, len: 5, miss: 0.12, combo: true,  win: 20 },
+        hard:   { label: "Zor",   d0: 2600, d1: 2200, base: 23, max: 40, len: 6, miss: 0.06, combo: true,  win: 30 },
+        master: { label: "Usta",  d0: 1800, d1: 1500, base: 26, max: 46, len: 7, miss: 0.02, combo: true,  win: 40 }
       };
       var MODE_LABEL = { classic: "Klasik", ladder: "Merdiven", daily: "Günlük" };
       var ACH = {
@@ -295,19 +398,23 @@
         win10:   ["Usta", "10 galibiyet"],
         daily:   ["Günün Şampiyonu", "Günlük meydan okumayı kazan"],
         series:  ["Seri Katili", "Best-of-3 serisi kazan"],
-        ladder8: ["Zirveye Tırman", "Merdivende 8. tura ulaş"]
+        ladder8: ["Zirveye Tırman", "Merdivende 8. tura ulaş"],
+        usta:    ["Usta Avcısı", "Usta botu yen"]
       };
 
-      var PROPER_NOUNS = {
-        london:1,paris:1,berlin:1,madrid:1,rome:1,tokyo:1,seoul:1,istanbul:1,ankara:1,antalya:1,
-        samsun:1,izmir:1,america:1,england:1,france:1,germany:1,spain:1,italy:1,japan:1,china:1,
-        russia:1,india:1,brazil:1,canada:1,europe:1,asia:1,africa:1,mars:1,venus:1,jupiter:1,
-        saturn:1,monday:1,tuesday:1,wednesday:1,thursday:1,friday:1,saturday:1,sunday:1,
-        january:1,february:1,march:1,april:1,may:1,june:1,july:1,august:1,september:1,october:1,
-        november:1,december:1,google:1,apple:1,microsoft:1,amazon:1,nike:1,adidas:1,ali:1,ahmet:1,
-        mehmet:1,batuhan:1,john:1,david:1,michael:1,sarah:1,emma:1,olivia:1,alex:1,max:1,
-        york:1,texas:1,california:1,sydney:1,dubai:1,cairo:1,athens:1,moscow:1,beijing:1
-      };
+      var PROPER_NOUNS = {};
+      ("london paris berlin madrid rome tokyo seoul istanbul ankara antalya samsun izmir bursa adana konya trabzon " +
+       "america england france germany spain italy japan china russia india brazil canada europe asia africa turkey greece egypt " +
+       "mexico argentina portugal netherlands sweden norway poland ukraine vienna lisbon prague warsaw miami boston chicago houston seattle " +
+       "mars venus jupiter saturn neptune mercury monday tuesday wednesday thursday friday saturday sunday " +
+       "january february march april may june july august september october november december " +
+       "google apple microsoft amazon nike adidas facebook twitter youtube netflix tesla samsung " +
+       "ali ahmet mehmet mustafa hasan hussein ayse fatma zeynep elif emre burak batuhan john david michael sarah emma olivia alex max james robert " +
+       "william joseph thomas daniel matthew anna maria sophia lisa laura peter paul george " +
+       "york texas california sydney dubai cairo athens moscow beijing atlantic pacific nile amazon alps himalaya").split(" ")
+        .forEach(function (w) { PROPER_NOUNS[w] = 1; });
+      // "apple" ve "amazon" gibi hem marka hem kelime olanlar: apple ortak kelime olarak kabul edilir
+      delete PROPER_NOUNS.apple;
 
       var FALLBACK_WORDS = {
         apple:"elma", arrow:"ok", ball:"top", bank:"banka", bear:"ayı", bird:"kuş", boat:"tekne",
@@ -331,51 +438,79 @@
         pyramid:"piramit", rainbow:"gökkuşağı", shadow:"gölge", teacher:"öğretmen", volcano:"yanardağ"
       };
 
-      var STORAGE_KEY = "wwd_mp_state_v5";
-      var CACHE_KEY = "wwd_mp_cache_v5";
-      function defaults() {
-        return { wins: 0, hintBank: 1, losses: 0, bestStreak: 0, longestWord: "", ach: {}, board: [], daily: "" };
-      }
-      var state = defaults();
-      var dictCache = {};
+      // Botun kullandığı ve sözlükte anında kabul edilen ek yaygın kelimeler
+      var EXTRA = ("able ahead alarm album amber angel animal answer arena artist autumn avenue average awake " +
+        "backpack balance banner basket battle beach beauty bitter blossom border bottle branch brave breath brilliant bronze brother bubble bucket " +
+        "cabin camera candle canyon captain carpet cattle century chapter charm cherry circle clever coffee comfort copper cotton courage crystal curtain custom " +
+        "dancer danger daring darkness delight desert detail dinner doctor double dolphin drawer dynamic " +
+        "eager economy elegant elephant empire energy enough evening exact example explore express " +
+        "fabric factory fairy falcon family famous farmer feeling festival fiction flower flavor forever fortune freedom friend frozen future " +
+        "galaxy gather gentle giant glacier glitter golden gravity guitar guardian " +
+        "habit hammer happy harvest helmet hidden history holiday honest hunter hundred hurricane " +
+        "ideal imagine impact industry insect inside iron invent " +
+        "ladder language laughter leader legend lemon letter library light limit lonely lucky lunar " +
+        "magic magnet master meadow melody memory mineral minute miracle modern monkey morning motion muscle " +
+        "narrow nature needle neighbor nervous network noble normal notebook novel number " +
+        "object obvious office olive onion opinion orbit origin outside oxygen " +
+        "palace parade parent passion pattern peace pencil penguin pepper picture pillow pioneer pirate pocket poetry power practice purple puzzle " +
+        "quality quantum quarter quartz question quest quiver quote " +
+        "rabbit racket radar random rapid reason record remember rescue rhythm ribbon rocket royal rumor " +
+        "saddle safety salmon scholar science scissors season secret shelter silence simple soldier spirit spring square stream strong summer surface symbol " +
+        "talent teapot temple tender thirst timber tomato tower travel tunnel turtle " +
+        "vacation vessel victory violet violin virtue vision visitor voyage " +
+        "wander warrior weather whisper wisdom wonder wooden worker " +
+        "zealous zenith zero zigzag zipper zoology").split(" ");
 
+      var COMMON = {}, BOT_BANK = [];
+      Object.keys(FALLBACK_WORDS).concat(EXTRA).forEach(function (w) {
+        if (!COMMON[w]) { COMMON[w] = 1; BOT_BANK.push(w); }
+      });
+
+      var STORAGE_KEY = "wwd_mp_state_v5", CACHE_KEY = "wwd_mp_cache_v6", PLAYERS_KEY = "wwd_players_v1";
+      function defaults() {
+        return { name: "", points: 0, wins: 0, hintBank: 1, losses: 0, bestStreak: 0, longestWord: "", ach: {}, daily: "" };
+      }
+      var state = defaults(), dictCache = {}, players = {};
       try {
         var raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           var p = JSON.parse(raw);
           if (p && typeof p.wins === "number" && typeof p.hintBank === "number") {
-            var d = defaults();
-            for (var k in d) { if (p[k] !== undefined && p[k] !== null) d[k] = p[k]; }
-            if (typeof d.ach !== "object") d.ach = {};
-            if (!Array.isArray(d.board)) d.board = [];
-            state = d;
+            var d0 = defaults();
+            for (var k in d0) { if (p[k] !== undefined && p[k] !== null) d0[k] = p[k]; }
+            if (typeof d0.ach !== "object") d0.ach = {};
+            state = d0;
           }
         }
         var cRaw = localStorage.getItem(CACHE_KEY);
         if (cRaw) dictCache = JSON.parse(cRaw) || {};
+        var pRaw = localStorage.getItem(PLAYERS_KEY);
+        if (pRaw) players = JSON.parse(pRaw) || {};
       } catch (e) {}
 
-      var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC, streak = 0;
+      var pHp = MAX_HP, eHp = MAX_HP, sec = ROUND_SEC, streak = 0, botStreak = 0;
       var timer = null, botTimer = null, rafId = null, fallbackSpinTimer = null, reactTimer = null, toastTimer = null;
       var active = false, checking = false, spinning = false;
       var angle = 0, targetLetter = "E", banLetter = "x", bonusMode = "normal";
       var matchHintLeft = 1, usedWords = {}, matchHistory = [];
       var curMode = "classic", curDiff = "normal", curRng = null, roundNo = 0;
       var dealt = 0, matchBestStreak = 0, series = { me: 0, foe: 0, done: false };
-      var myRematch = false, oppRematch = false;
-
+      var myRematch = false, oppRematch = false, oppName = "Rakip", playMode = "solo";
       var peer = null, conn = null, isHost = false, mpConnected = false;
 
       function $(id) { return document.getElementById(id); }
       function rnd() { return curRng ? curRng() : Math.random(); }
       function todayStr() { return new Date().toISOString().slice(0, 10); }
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+      }
 
       function seededRng(str) {
         var h = 1779033703 ^ str.length;
-        for (var i = 0; i < str.length; i++) {
-          h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
-          h = (h << 13) | (h >>> 19);
-        }
+        for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
         var a = h >>> 0;
         return function () {
           a = (a + 0x6D2B79F5) | 0;
@@ -384,224 +519,233 @@
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
-
-      function norm(s) {
-        return String(s || "").trim().toLowerCase().replace(/ı/g, "i").replace(/İ/g, "i").replace(/[^a-z]/g, "");
-      }
+      function norm(s) { return String(s || "").trim().toLowerCase().replace(/ı/g, "i").replace(/İ/g, "i").replace(/[^a-z]/g, ""); }
       function normAngle(a) { var r = a % TAU; return r < 0 ? r + TAU : r; }
-
-      function looksLikeProperNoun(raw) {
-        var trimmed = String(raw || "").trim();
-        if (!trimmed) return false;
-        if (/^[A-ZİI]/.test(trimmed)) return true;
-        return Boolean(PROPER_NOUNS[norm(trimmed)]);
-      }
 
       function save() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           localStorage.setItem(CACHE_KEY, JSON.stringify(dictCache));
+          localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
         } catch (e) {}
       }
-
       function beep(freq, dur) {
         try {
           var AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
-          var ctx = new AC();
-          var osc = ctx.createOscillator();
-          var g = ctx.createGain();
+          var ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = "triangle"; osc.frequency.value = freq; g.gain.value = 0.03;
-          osc.connect(g); g.connect(ctx.destination);
-          osc.start(); osc.stop(ctx.currentTime + dur);
+          osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
         } catch (e) {}
       }
-
-      function shakeShell() {
-        var el = $("shell");
-        if (!el) return;
-        el.classList.remove("shake");
-        void el.offsetWidth;
-        el.classList.add("shake");
+      function shakeStage() {
+        var n = $("stage"); n.classList.remove("shell-shake"); void n.offsetWidth; n.classList.add("shell-shake");
       }
-
       function toast(msg) {
-        var el = $("toast");
-        el.textContent = msg;
-        el.style.opacity = 1;
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.style.opacity = 0; }, 2600);
+        var n = $("toast"); n.textContent = msg; n.style.opacity = 1;
+        clearTimeout(toastTimer); toastTimer = setTimeout(function () { n.style.opacity = 0; }, 2600);
       }
-
       function unlock(id) {
         if (!ACH[id] || state.ach[id]) return;
-        state.ach[id] = todayStr();
-        save();
-        toast("🏆 Başarım: " + ACH[id][0]);
-        renderProfile();
+        state.ach[id] = todayStr(); save(); toast("🏆 Başarım: " + ACH[id][0]); renderProfile();
       }
 
-      // ---------- Rank / profile ----------
-      function rankInfo() {
+      // ---------- Kullanıcı adı ----------
+      function cleanName(s) { return String(s || "").replace(/[^A-Za-z0-9_\-ğüşıöçĞÜŞİÖÇ]/g, "").slice(0, 14); }
+      function guestName() { return "user" + String(Math.floor(Math.random() * 10000)).padStart(4, "0"); }
+      function setName(n) {
+        var old = state.name;
+        if (old && old !== n) delete players[old];
+        state.name = n;
+        players[n] = myRecord();
+        save();
+      }
+      function myRecord() {
+        return { name: state.name, points: state.points, wins: state.wins, losses: state.losses, best: state.bestStreak, t: Date.now() };
+      }
+
+      // ---------- Rütbe ----------
+      function tierFor(points) {
         var idx = 0;
-        for (var i = 0; i < RANKS.length; i++) { if (state.wins >= RANKS[i].min) idx = i; }
-        var cur = RANKS[idx], next = RANKS[idx + 1] || null;
-        var pct = next ? Math.round(((state.wins - cur.min) / (next.min - cur.min)) * 100) : 100;
+        for (var i = 0; i < RANKS.length; i++) { if (points >= RANKS[i].min) idx = i; }
+        return idx;
+      }
+      function rankInfo() {
+        var idx = tierFor(state.points), cur = RANKS[idx], next = RANKS[idx + 1] || null;
+        var pct = next ? Math.round(((state.points - cur.min) / (next.min - cur.min)) * 100) : 100;
         return { cur: cur, next: next, pct: pct };
       }
 
+      // ---------- Sıralama (yerel + isteğe bağlı çevrimiçi) ----------
+      function fetchJson(url, ms, opts) {
+        if (typeof fetch !== "function") return Promise.resolve({ ok: false, status: 0, data: null, err: true });
+        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms) : null;
+        var o = opts || {}; if (ctrl) o.signal = ctrl.signal;
+        return fetch(url, o).then(function (res) {
+          if (tid) clearTimeout(tid);
+          return res.json().then(function (data) { return { ok: res.ok, status: res.status, data: data, err: false }; })
+            .catch(function () { return { ok: res.ok, status: res.status, data: null, err: false }; });
+        }).catch(function () { if (tid) clearTimeout(tid); return { ok: false, status: 0, data: null, err: true }; });
+      }
+      function dbBase() { return String(CONFIG.DB_URL || "").replace(/\/+$/, ""); }
+
+      function pushRecord() {
+        players[state.name] = myRecord(); save();
+        if (!dbBase()) return Promise.resolve();
+        return fetchJson(dbBase() + "/players/" + encodeURIComponent(state.name) + ".json", 4000,
+          { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(myRecord()) });
+      }
+      function localRows() { return Object.keys(players).map(function (k) { return players[k]; }); }
+      function loadBoard() {
+        if (!dbBase()) return Promise.resolve({ rows: localRows(), src: "Bu cihazdaki oyuncular (çevrimiçi sıralama için CONFIG.DB_URL ayarla)" });
+        return fetchJson(dbBase() + "/players.json", 4000).then(function (r) {
+          if (r.ok && r.data && typeof r.data === "object") {
+            return { rows: Object.keys(r.data).map(function (k) { return r.data[k]; }), src: "Çevrimiçi sıralama" };
+          }
+          if (r.ok && !r.data) return { rows: [], src: "Çevrimiçi sıralama (henüz kayıt yok)" };
+          return { rows: localRows(), src: "Sunucuya ulaşılamadı, yerel sıralama gösteriliyor" };
+        });
+      }
+      function drawBoard(box, srcEl, res) {
+        var rows = res.rows.filter(function (r) { return r && typeof r.name === "string" && typeof r.points === "number"; })
+          .sort(function (a, b) { return b.points - a.points || (b.wins || 0) - (a.wins || 0); }).slice(0, 10);
+        box.textContent = "";
+        if (!rows.length) { box.appendChild(el("div", "src", "Henüz kayıt yok. İlk maçı sen kazan!")); }
+        rows.forEach(function (r, i) {
+          var row = el("div", "lb-row" + (r.name === state.name ? " me" : ""));
+          row.appendChild(el("span", "pos", String(i + 1)));
+          row.appendChild(el("span", "nm", String(r.name).slice(0, 14)));
+          row.appendChild(el("span", "tier", RANKS[tierFor(r.points)].n));
+          row.appendChild(el("span", "pt", String(Math.round(r.points))));
+          box.appendChild(row);
+        });
+        srcEl.textContent = res.src;
+      }
+      function renderBoards() {
+        loadBoard().then(function (res) {
+          drawBoard($("menuBoard"), $("menuBoardSrc"), res);
+          drawBoard($("sideBoard"), $("sideBoardSrc"), res);
+        });
+      }
+
+      // ---------- Profil ----------
       function renderProfile() {
         var panel = $("profilePanel");
         if (!panel || panel.style.display !== "block") return;
         var ri = rankInfo();
         var h = '<div class="profile-grid">';
-        h += '<div class="profile-card"><h3>Rütbe: ' + ri.cur.n + '</h3>';
-        h += ri.next ? ('Sonraki: ' + ri.next.n + ' (' + state.wins + '/' + ri.next.min + ' galibiyet)') : 'En üst rütbedesin!';
-        h += '<div class="rankbar"><div style="width:' + ri.pct + '%"></div></div></div>';
+        h += '<div class="profile-card"><h3>Rütbe: ' + ri.cur.n + '</h3>' + state.points + ' puan' +
+             (ri.next ? ' • Sonraki: ' + ri.next.n + ' (' + ri.next.min + ')' : ' • En üst rütbe!') +
+             '<div class="rankbar"><div style="width:' + ri.pct + '%"></div></div></div>';
         h += '<div class="profile-card"><h3>İstatistikler</h3>Galibiyet: ' + state.wins + ' • Mağlubiyet: ' + state.losses +
              '<br>En iyi seri: ' + state.bestStreak + '<br>En uzun kelime: ' + (state.longestWord || "-") + '</div>';
-        h += '<div class="profile-card"><h3>Yerel Liderlik (İlk 5)</h3>';
-        if (!state.board.length) h += 'Henüz maç yok.';
-        else {
-          h += '<ol>';
-          for (var i = 0; i < state.board.length; i++) {
-            var b = state.board[i];
-            h += '<li>' + Number(b.s) + ' puan • ' + (MODE_LABEL[b.m] || "Klasik") + ' • ' + String(b.d).slice(0, 10) + '</li>';
-          }
-          h += '</ol>';
-        }
-        h += '</div></div>';
-        h += '<div class="profile-card" style="margin-top:14px"><h3>Başarımlar</h3><div class="used-list">';
+        h += '<div class="profile-card"><h3>Başarımlar</h3><div class="used-list">';
         for (var id in ACH) {
           if (state.ach[id]) h += '<span class="used-tag got" title="' + ACH[id][1] + '">🏆 ' + ACH[id][0] + '</span>';
-          else h += '<span class="used-tag" title="' + ACH[id][1] + '">🔒 ' + ACH[id][0] + ' — ' + ACH[id][1] + '</span>';
+          else h += '<span class="used-tag" title="' + ACH[id][1] + '">🔒 ' + ACH[id][0] + '</span>';
         }
-        h += '</div></div>';
+        h += '</div></div></div>';
         panel.innerHTML = h;
       }
 
-      // ---------- Network helpers ----------
-      function fetchJsonTimeout(url, ms) {
-        if (typeof fetch !== "function") return Promise.resolve(null);
-        var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-        var tid = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, ms) : null;
-        return fetch(url, { signal: ctrl ? ctrl.signal : undefined })
-          .then(function (res) {
-            if (tid) clearTimeout(tid);
-            if (!res.ok) return null;
-            return res.json().catch(function () { return null; });
-          })
-          .catch(function () { if (tid) clearTimeout(tid); return null; });
-      }
-
+      // ---------- Sözlük ----------
       function isProperEntry(entries) {
         if (!Array.isArray(entries) || !entries.length) return false;
         for (var i = 0; i < entries.length; i++) {
           var e = entries[i];
           if (e && typeof e.word === "string" && /^[A-Z]/.test(e.word)) return true;
-          var meanings = e && e.meanings;
-          if (Array.isArray(meanings)) {
-            for (var m = 0; m < meanings.length; m++) {
-              var pos = String((meanings[m] && meanings[m].partOfSpeech) || "").toLowerCase();
-              if (pos.indexOf("proper") !== -1) return true;
+          var ms = e && e.meanings;
+          if (Array.isArray(ms)) {
+            for (var m = 0; m < ms.length; m++) {
+              if (String((ms[m] && ms[m].partOfSpeech) || "").toLowerCase().indexOf("proper") !== -1) return true;
             }
           }
         }
         return false;
       }
 
+      // Büyük/küçük harf artık önemli değil; karar sözlüklere ve özel isim listesine göre verilir.
       function verifyWord(word) {
         if (PROPER_NOUNS[word]) return Promise.resolve({ valid: false, reason: "proper" });
-        if (typeof dictCache[word] === "boolean") {
-          return Promise.resolve({ valid: dictCache[word], reason: dictCache[word] ? "ok" : "not_found" });
-        }
-        if (FALLBACK_WORDS[word]) {
-          dictCache[word] = true; save();
-          return Promise.resolve({ valid: true, reason: "ok" });
-        }
-        return fetchJsonTimeout("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), 1800)
-          .then(function (data) {
-            if (Array.isArray(data) && data.length > 0) {
-              if (isProperEntry(data)) { dictCache[word] = false; save(); return { valid: false, reason: "proper" }; }
-              dictCache[word] = true; save();
-              return { valid: true, reason: "ok" };
+        if (COMMON[word]) return Promise.resolve({ valid: true });
+        if (typeof dictCache[word] === "boolean") return Promise.resolve({ valid: dictCache[word], reason: dictCache[word] ? "ok" : "not_found" });
+
+        return fetchJson("https://api.dictionaryapi.dev/api/v2/entries/en/" + encodeURIComponent(word), 2500).then(function (r) {
+          if (r.ok && Array.isArray(r.data) && r.data.length) {
+            if (isProperEntry(r.data)) { dictCache[word] = false; save(); return { valid: false, reason: "proper" }; }
+            dictCache[word] = true; save();
+            return { valid: true };
+          }
+          var dictErr = r.err;
+          return fetchJson("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&md=p&max=5", 2500).then(function (r2) {
+            if (r2.ok && Array.isArray(r2.data)) {
+              var hit = null;
+              for (var i = 0; i < r2.data.length; i++) { if (norm(r2.data[i].word) === word) { hit = r2.data[i]; break; } }
+              if (hit) {
+                var tags = hit.tags || [];
+                if (tags.indexOf("prop") !== -1) { dictCache[word] = false; save(); return { valid: false, reason: "proper" }; }
+                var hasPos = tags.some(function (t) { return t === "n" || t === "v" || t === "adj" || t === "adv"; });
+                if (hasPos) { dictCache[word] = true; save(); return { valid: true }; }
+              }
+              if (!dictErr) { dictCache[word] = false; save(); return { valid: false, reason: "not_found" }; }
             }
-            return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(word) + "&md=p&max=1", 1800)
-              .then(function (list) {
-                if (!Array.isArray(list) || !list.length || norm(list[0].word) !== word) return { valid: false, reason: "not_found" };
-                var tags = list[0].tags || [];
-                if (tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1) {
-                  dictCache[word] = false; save();
-                  return { valid: false, reason: "proper" };
-                }
-                dictCache[word] = true; save();
-                return { valid: true, reason: "ok" };
-              });
+            if (r2.err && dictErr) return { valid: false, reason: "offline" };
+            return { valid: false, reason: "not_found" };
           });
+        });
       }
 
       function translateEnTr(word) {
         if (FALLBACK_WORDS[word]) return Promise.resolve(FALLBACK_WORDS[word]);
-        return fetchJsonTimeout("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|tr", 1800)
-          .then(function (data) {
-            return data && data.responseData && data.responseData.translatedText ? data.responseData.translatedText : "";
-          });
+        return fetchJson("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(word) + "&langpair=en|tr", 2500).then(function (r) {
+          return r.ok && r.data && r.data.responseData && r.data.responseData.translatedText ? r.data.responseData.translatedText : "";
+        });
       }
 
       function pickFallbackWord(startChar, bannedChar, minLen) {
         var keys = Object.keys(FALLBACK_WORDS).filter(function (k) {
-          return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k] && !PROPER_NOUNS[k] && k.length >= (minLen || 0);
+          return k.charAt(0) === startChar && k.indexOf(bannedChar) === -1 && !usedWords[k] && k.length >= (minLen || 0);
         });
         return keys.length ? keys[Math.floor(Math.random() * keys.length)] : null;
       }
 
       function fetchHintWord(startChar, bannedChar, minLen) {
         var need = Math.max(4, minLen || 0);
-        return fetchJsonTimeout("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&md=p&max=60", 2200)
-          .then(function (list) {
-            var candidates = (Array.isArray(list) ? list : [])
-              .filter(function (x) {
-                var w = norm(x.word);
-                var tags = x.tags || [];
-                var isProp = tags.indexOf("prop") !== -1 || tags.indexOf("proper") !== -1 || PROPER_NOUNS[w];
-                return !isProp && w.length >= need && w.charAt(0) === startChar && w.indexOf(bannedChar) === -1 && !usedWords[w];
-              })
-              .map(function (x) { return norm(x.word); });
-            var word = candidates[Math.floor(Math.random() * candidates.length)];
-            if (!word) {
-              var fb = pickFallbackWord(startChar, bannedChar, minLen) || pickFallbackWord(startChar, bannedChar, 0) || (startChar + "rea");
-              return { word: fb, tr: FALLBACK_WORDS[fb] || "" };
-            }
-            return translateEnTr(word).then(function (tr) { return { word: word, tr: tr }; });
-          });
+        return fetchJson("https://api.datamuse.com/words?sp=" + encodeURIComponent(startChar + "*") + "&md=p&max=80", 2500).then(function (r) {
+          var list = r.ok && Array.isArray(r.data) ? r.data : [];
+          var candidates = list.filter(function (x) {
+            var w = norm(x.word), tags = x.tags || [];
+            var common = tags.indexOf("n") !== -1 || tags.indexOf("adj") !== -1 || tags.indexOf("v") !== -1;
+            return common && tags.indexOf("prop") === -1 && !PROPER_NOUNS[w] && w.length >= need && w.charAt(0) === startChar &&
+                   w.indexOf(bannedChar) === -1 && !usedWords[w];
+          }).map(function (x) { return norm(x.word); });
+          var word = candidates[Math.floor(Math.random() * candidates.length)];
+          if (!word) {
+            var fb = pickFallbackWord(startChar, bannedChar, minLen) || pickFallbackWord(startChar, bannedChar, 0) || (startChar + "rea");
+            return { word: fb, tr: FALLBACK_WORDS[fb] || "" };
+          }
+          return translateEnTr(word).then(function (tr) { return { word: word, tr: tr }; });
+        });
       }
 
-      // ---------- Rules ----------
-      function getMultiplier() {
-        if (streak >= 5) return 2.0;
-        if (streak >= 3) return 1.5;
-        if (streak >= 1) return 1.2;
-        return 1.0;
-      }
+      // ---------- Kurallar ----------
+      function multFor(s) { return s >= 5 ? 2.0 : s >= 3 ? 1.5 : s >= 1 ? 1.2 : 1.0; }
+      function getMultiplier() { return multFor(streak); }
       function minLen() { return curMode === "ladder" ? Math.min(11, 3 + roundNo) : 0; }
       function curRoundSec() { return curMode === "ladder" ? Math.max(10, ROUND_SEC - Math.floor((roundNo - 1) / 2)) : ROUND_SEC; }
-
       function updateMinChip() {
         var chip = $("minChip");
-        if (curMode === "ladder") {
-          chip.style.display = "";
-          chip.textContent = "Tur " + roundNo + " • Min: " + minLen() + " harf";
-        } else {
-          chip.style.display = "none";
-        }
+        if (curMode === "ladder") { chip.style.display = ""; chip.textContent = "Tur " + roundNo + " • Min: " + minLen() + " harf"; }
+        else chip.style.display = "none";
       }
+      function foeName() { return mpConnected ? oppName : "BOT · " + (BOT[$("diffSel").value] || BOT.normal).label; }
 
-      // ---------- Wheel ----------
+      // ---------- Çark ----------
       function drawWheel(rad) {
         var canvas = $("wheelCanvas");
         if (!canvas || !canvas.getContext) return;
-        var ctx = canvas.getContext("2d");
-        var n = LETTERS.length, cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4, arc = TAU / n;
+        var ctx = canvas.getContext("2d"), n = LETTERS.length, cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 5, arc = TAU / n;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (var i = 0; i < n; i++) {
           var a0 = rad + i * arc, a1 = a0 + arc;
@@ -609,26 +753,27 @@
           ctx.fillStyle = PALETTE[i % PALETTE.length]; ctx.fill();
           ctx.lineWidth = 2; ctx.strokeStyle = "#121316"; ctx.stroke();
           ctx.save(); ctx.translate(cx, cy); ctx.rotate(a0 + arc / 2);
-          ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "900 13px Trebuchet MS, sans-serif";
-          ctx.fillText(LETTERS[i], r - 13, 4);
+          ctx.textAlign = "right"; ctx.fillStyle = "#ffffff"; ctx.font = "900 18px Trebuchet MS, sans-serif";
+          ctx.fillText(LETTERS[i], r - 16, 6);
           ctx.restore();
         }
       }
-
       function getIndexAtPointer(rad) {
         var n = LETTERS.length, arc = TAU / n;
-        var rel = normAngle(Math.PI * 1.5 - normAngle(rad));
-        return Math.floor(rel / arc) % n;
+        return Math.floor(normAngle(Math.PI * 1.5 - normAngle(rad)) / arc) % n;
       }
 
       function syncHud() {
         save();
         var ri = rankInfo();
-        $("rankPill").textContent = "Rütbe: " + ri.cur.n;
+        $("playerTag").textContent = state.name || "-";
+        $("meLabel").textContent = state.name ? state.name : "SEN";
+        $("rankPill").textContent = ri.cur.n;
+        $("pointPill").textContent = state.points + " puan";
         $("winsPill").textContent = "Galibiyet: " + state.wins;
         $("comboPill").textContent = "Seri: " + streak + " (x" + getMultiplier().toFixed(1) + ")";
-        $("bankPill").textContent = "İpucu Stoğu: " + state.hintBank;
-        $("matchHintPill").textContent = "Bu Maç İpucu: " + matchHintLeft + "/1";
+        $("bankPill").textContent = "İpucu: " + state.hintBank;
+        $("matchHintPill").textContent = "Bu maç: " + matchHintLeft + "/1";
         var sp = $("seriesPill");
         if ($("seriesSel").value === "bo3") { sp.style.display = ""; sp.textContent = "Best-of-3: " + series.me + "-" + series.foe; }
         else sp.style.display = "none";
@@ -639,44 +784,52 @@
         $("hintBtn").disabled = !active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0;
         $("hitBtn").disabled = !active || spinning || checking;
         $("wordInput").disabled = !active || spinning || checking;
-        $("foeLabel").textContent = mpConnected ? "ARKADAŞ" : "BOT";
-        $("diffSel").disabled = mpConnected;
+        $("foeLabel").textContent = foeName();
       }
-
-      function setStatus(msg, kind) {
-        var el = $("statusBox");
-        el.textContent = msg;
-        el.className = "status" + (kind ? " " + kind : "");
-      }
-
-      function sendPeer(payload) {
-        if (mpConnected && conn && conn.open) { try { conn.send(payload); } catch (e) {} }
-      }
+      function setStatus(msg, kind) { var n = $("statusBox"); n.textContent = msg; n.className = "status" + (kind ? " " + kind : ""); }
+      function sendPeer(payload) { if (mpConnected && conn && conn.open) { try { conn.send(payload); } catch (e) {} } }
 
       // ---------- Bot ----------
       function clearBotAttack() { if (botTimer) { clearTimeout(botTimer); botTimer = null; } }
+
+      function pickBotWord(start, ban, want, strong) {
+        var pool = BOT_BANK.filter(function (w) { return w.charAt(0) === start && w.indexOf(ban) === -1 && !usedWords[w]; });
+        if (!pool.length) return null;
+        var long = pool.filter(function (w) { return w.length >= want; });
+        var use = long.length ? long : pool;
+        if (strong) {
+          use = use.slice().sort(function (a, b) { return b.length - a.length; });
+          use = use.slice(0, Math.max(1, Math.ceil(use.length * 0.4)));
+        }
+        return use[Math.floor(Math.random() * use.length)];
+      }
 
       function scheduleBotAttack() {
         clearBotAttack();
         if (!active || mpConnected) return;
         var cfg = BOT[curDiff] || BOT.normal;
-        var delayMs = cfg.d0 + Math.floor(Math.random() * cfg.d1);
         botTimer = setTimeout(function () {
           if (!active || mpConnected) return;
+          if (Math.random() < cfg.miss) {
+            botStreak = 0;
+            setStatus("Bot bu turda kelime bulamadı, serisi bozuldu.", "ok");
+            syncHud(); scheduleBotAttack(); return;
+          }
           var need = norm(targetLetter);
-          var want = Math.max(cfg.len, minLen());
-          var pick = pickFallbackWord(need, banLetter, want) || pickFallbackWord(need, banLetter, 0);
-          var botWord = pick || (need + "est");
-          usedWords[botWord] = true;
-          var dmg = Math.min(cfg.max, cfg.base + Math.max(0, botWord.length - 4) * 2);
+          var word = pickBotWord(need, banLetter, Math.max(cfg.len, minLen()), curDiff === "hard" || curDiff === "master") || (need + "est");
+          usedWords[word] = true;
+          botStreak += 1;
+          var base = cfg.base + Math.max(0, word.length - 4) * 2;
+          if (bonusMode === "long6" && word.length >= 6) base += 8;
+          var mult = cfg.combo ? multFor(botStreak) : 1;
+          var dmg = Math.min(cfg.max, Math.round(base * mult));
           pHp = Math.max(0, pHp - dmg);
-          beep(300, 0.12);
-          shakeShell();
-          setStatus('Bot "' + botWord + '" oynadı! Sen -' + dmg + " HP.", "bad");
+          beep(300, 0.12); shakeStage();
+          setStatus('Bot "' + word + '" oynadı! Sen -' + dmg + " HP" + (mult > 1 ? " (bot serisi x" + mult.toFixed(1) + ")" : "") + ".", "bad");
           syncHud();
           if (pHp <= 0) { endMatch(false); return; }
           scheduleBotAttack();
-        }, delayMs);
+        }, cfg.d0 + Math.floor(Math.random() * cfg.d1));
       }
 
       function cancelSpin() {
@@ -685,51 +838,34 @@
       }
 
       function spinWheel(onDone) {
-        cancelSpin();
-        spinning = true;
-        syncHud();
-
+        cancelSpin(); spinning = true; syncHud();
         var n = LETTERS.length, slice = TAU / n, start = normAngle(angle);
         var idx = Math.floor(rnd() * n);
         var targetMod = normAngle(Math.PI * 1.5 - (idx * slice + slice / 2));
-        var delta = normAngle(targetMod - start);
-        var totalRotation = TAU * 4 + delta;
-        var end = start + totalRotation;
-        var dur = 1250, t0 = Date.now(), lastTick = -1, finished = false;
+        var totalRotation = TAU * 4 + normAngle(targetMod - start);
+        var end = start + totalRotation, dur = 1250, t0 = Date.now(), lastTick = -1, finished = false;
 
         function finishSpin() {
           if (finished) return;
-          finished = true;
-          cancelSpin();
-          angle = normAngle(end);
-          drawWheel(angle);
-
+          finished = true; cancelSpin();
+          angle = normAngle(end); drawWheel(angle);
           var landedIdx = getIndexAtPointer(angle);
           targetLetter = LETTERS[landedIdx];
           banLetter = BANS[(landedIdx + Math.floor(rnd() * BANS.length)) % BANS.length];
           if (banLetter === targetLetter.toLowerCase()) banLetter = "x";
-
           var r = rnd();
           bonusMode = r < 0.25 ? "long6" : (r < 0.45 ? "blitz" : "normal");
-
           $("hubLetter").textContent = targetLetter;
           $("startChip").textContent = "Başlangıç: " + targetLetter;
           $("banChip").textContent = 'Yasak: "' + banLetter.toUpperCase() + '"';
-          $("bonusChip").textContent =
-            bonusMode === "long6" ? "Bonus: 6+ Harf (+8)" :
-            bonusMode === "blitz" ? "Bonus: Hızlı Vuruş (+6)" : "Bonus: Standart";
-
-          spinning = false;
-          syncHud();
+          $("bonusChip").textContent = bonusMode === "long6" ? "Bonus: 6+ Harf (+8)" : bonusMode === "blitz" ? "Bonus: Hızlı Vuruş (+6)" : "Bonus: Standart";
+          spinning = false; syncHud();
           if (onDone) onDone(landedIdx);
         }
-
         function step() {
           if (finished) return;
-          var t = Math.min(1, (Date.now() - t0) / dur);
-          var ease = 1 - Math.pow(1 - t, 3);
-          angle = start + totalRotation * ease;
-          drawWheel(angle);
+          var t = Math.min(1, (Date.now() - t0) / dur), ease = 1 - Math.pow(1 - t, 3);
+          angle = start + totalRotation * ease; drawWheel(angle);
           var tick = Math.floor(angle / slice);
           if (tick !== lastTick) { lastTick = tick; beep(520 + (tick % 5) * 45, 0.02); }
           if (t < 1) {
@@ -737,47 +873,37 @@
             else fallbackSpinTimer = setTimeout(step, 16);
           } else finishSpin();
         }
-
         fallbackSpinTimer = setTimeout(finishSpin, dur + 250);
-        if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(step);
-        else step();
+        if (typeof requestAnimationFrame === "function") rafId = requestAnimationFrame(step); else step();
       }
 
-      // ---------- Match flow ----------
+      // ---------- Maç akışı ----------
+      function stopTimers() {
+        active = false; clearInterval(timer); clearBotAttack(); cancelSpin();
+        $("timerTxt").classList.remove("danger");
+      }
+
       function endMatch(won) {
         if (!active) return;
-        active = false;
-        clearInterval(timer);
-        clearBotAttack();
-        cancelSpin();
-        $("timerTxt").classList.remove("danger");
-
+        stopTimers();
         var extra = "";
         if (won) {
-          state.wins += 1;
-          state.hintBank += 1;
-          unlock("win1");
+          state.wins += 1; state.hintBank += 1; unlock("win1");
           if (state.wins >= 10) unlock("win10");
-        } else {
-          state.losses += 1;
-        }
+          if (!mpConnected && curDiff === "master" && curMode !== "daily") unlock("usta");
+        } else state.losses += 1;
 
-        var score = dealt + (won ? 100 : 0) + matchBestStreak * 5;
-        state.board.push({ s: score, d: todayStr(), m: curMode });
-        state.board.sort(function (a, b) { return b.s - a.s; });
-        state.board = state.board.slice(0, 5);
+        var gain = 0, loss = 0;
+        if (won) {
+          gain = curMode === "daily" ? 20 : mpConnected ? 30 : (BOT[curDiff] || BOT.normal).win;
+          if (matchBestStreak >= 5) gain += 5;
+        } else if (curMode !== "daily") loss = mpConnected ? 8 : 5;
+        state.points = Math.max(0, state.points + gain - loss);
 
         if (curMode === "daily" && won) {
-          if (state.daily !== todayStr()) {
-            state.daily = todayStr();
-            state.hintBank += 2;
-            unlock("daily");
-            extra = " Günlük ödül: +2 ipucu!";
-          } else {
-            extra = " (Bugünün ödülünü zaten aldın.)";
-          }
+          if (state.daily !== todayStr()) { state.daily = todayStr(); state.hintBank += 2; unlock("daily"); extra = " Günlük ödül: +2 ipucu!"; }
+          else extra = " (Bugünün ödülünü zaten aldın.)";
         }
-
         var seriesMsg = "";
         if ($("seriesSel").value === "bo3") {
           if (won) series.me += 1; else series.foe += 1;
@@ -785,22 +911,15 @@
             series.done = true;
             if (series.me >= 2) { unlock("series"); seriesMsg = " SERİYİ KAZANDIN " + series.me + "-" + series.foe + "!"; }
             else seriesMsg = " Seriyi kaybettin " + series.me + "-" + series.foe + ".";
-          } else {
-            seriesMsg = " Seri durumu: " + series.me + "-" + series.foe + ".";
-          }
+          } else seriesMsg = " Seri durumu: " + series.me + "-" + series.foe + ".";
         }
-
-        setStatus(
-          (won ? "Galibiyet! Stoğuna +1 ipucu eklendi." : "Rakip kazandı.") +
-          " Puan: " + score + " • Kelime: " + matchHistory.length + "." + extra + seriesMsg,
-          won ? "ok" : "bad"
-        );
-
+        setStatus((won ? "Galibiyet! +" + gain + " puan, +1 ipucu." : foeName() + " kazandı. " + (loss ? "-" + loss + " puan." : "")) +
+                  " Kelime: " + matchHistory.length + "." + extra + seriesMsg, won ? "ok" : "bad");
         var btn = $("rematchBtn");
         btn.style.display = "";
         btn.textContent = ($("seriesSel").value === "bo3" && !series.done) ? "Sonraki Maç" : (series.done ? "Yeni Seri" : "Rövanş");
-        syncHud();
-        renderProfile();
+        syncHud(); renderProfile();
+        pushRecord().then(renderBoards);
       }
 
       function nextRound() {
@@ -814,68 +933,46 @@
         $("timerTxt").classList.remove("danger");
         $("wordInput").value = "";
         spinWheel(function () {
-          if (active) {
-            try { $("wordInput").focus(); } catch (e) {}
-            scheduleBotAttack();
-          }
+          if (active) { try { $("wordInput").focus(); } catch (e) {} scheduleBotAttack(); }
         });
       }
 
       function startMatch(fromRemote, cfg) {
-        clearInterval(timer);
-        clearBotAttack();
-        cancelSpin();
-
+        clearInterval(timer); clearBotAttack(); cancelSpin();
         if (fromRemote && cfg) {
-          if (MODE_LABEL[cfg.mode]) $("modeSel").value = cfg.mode;
+          if (MODE_LABEL[cfg.mode] && cfg.mode !== "daily") $("modeSel").value = cfg.mode;
           if (cfg.series === "bo3" || cfg.series === "single") $("seriesSel").value = cfg.series;
         }
         if (mpConnected && $("modeSel").value === "daily") $("modeSel").value = "classic";
-        curMode = $("modeSel").value;
-        curDiff = $("diffSel").value;
+        curMode = $("modeSel").value; curDiff = $("diffSel").value;
         if (series.done) series = { me: 0, foe: 0, done: false };
 
         var seed = "";
-        if (curMode === "daily") {
-          curRng = seededRng("daily-" + todayStr());
-        } else if (mpConnected) {
+        if (curMode === "daily") curRng = seededRng("daily-" + todayStr());
+        else if (mpConnected) {
           seed = (fromRemote && cfg && cfg.seed) ? String(cfg.seed) : String(Math.random()).slice(2);
           curRng = seededRng(seed);
-        } else {
-          curRng = null;
-        }
+        } else curRng = null;
 
-        pHp = MAX_HP; eHp = MAX_HP; streak = 0; roundNo = 0; dealt = 0; matchBestStreak = 0;
-        active = true; checking = false; spinning = false;
-        matchHintLeft = 1;
-        usedWords = {};
-        matchHistory = [];
-        myRematch = false; oppRematch = false;
+        pHp = MAX_HP; eHp = MAX_HP; streak = 0; botStreak = 0; roundNo = 0; dealt = 0; matchBestStreak = 0;
+        active = true; checking = false; spinning = false; matchHintLeft = 1;
+        usedWords = {}; matchHistory = []; myRematch = false; oppRematch = false;
         $("rematchBtn").style.display = "none";
         $("usedList").innerHTML = "";
         $("hintBox").style.display = "none";
         updateMinChip();
-
-        var modeMsg = curMode === "daily" ? "Günlük meydan okuma (" + todayStr() + ") başladı!" :
-                      curMode === "ladder" ? "Merdiven modu: her tur kelime uzuyor, süre kısalıyor!" :
-                      "220 HP maraton başladı!";
-        setStatus(modeMsg + " Çark dönüyor...", "");
+        setStatus((curMode === "daily" ? "Günlük meydan okuma (" + todayStr() + ") başladı!" :
+                   curMode === "ladder" ? "Merdiven: her tur kelime uzuyor, süre kısalıyor!" : "220 HP düello başladı!") + " Çark dönüyor...", "");
         syncHud();
         if (mpConnected && !fromRemote) sendPeer({ type: "start", mode: curMode, series: $("seriesSel").value, seed: seed });
         nextRound();
 
         timer = setInterval(function () {
           if (!active || spinning || checking) return;
-          sec -= 1;
-          $("timerTxt").textContent = sec + "s";
-          if (sec <= 5 && sec > 0) {
-            $("timerTxt").classList.add("danger");
-            beep(880, 0.04);
-          }
+          sec -= 1; $("timerTxt").textContent = sec + "s";
+          if (sec <= 5 && sec > 0) { $("timerTxt").classList.add("danger"); beep(880, 0.04); }
           if (sec <= 0) {
-            streak = 0;
-            pHp = Math.max(0, pHp - 18);
-            shakeShell();
+            streak = 0; pHp = Math.max(0, pHp - 18); shakeStage();
             setStatus("Süre doldu! Seri sıfırlandı, sen -18 HP.", "bad");
             syncHud();
             if (pHp <= 0) { endMatch(false); return; }
@@ -887,21 +984,15 @@
       function requestRematch() {
         if (active) return;
         if (!mpConnected) { startMatch(false); return; }
-        myRematch = true;
-        sendPeer({ type: "rematch" });
-        setStatus("Rövanş isteği gönderildi, rakip bekleniyor...", "");
+        myRematch = true; sendPeer({ type: "rematch" });
+        setStatus("Rövanş isteği gönderildi, " + oppName + " bekleniyor...", "");
         if (oppRematch && isHost) startMatch(false);
       }
 
       function acceptWord(guess) {
-        usedWords[guess] = true;
-        matchHistory.push(guess);
-        var tag = document.createElement("span");
-        tag.className = "used-tag";
-        tag.textContent = guess;
-        $("usedList").appendChild(tag);
-
-        streak += 1;
+        usedWords[guess] = true; matchHistory.push(guess);
+        $("usedList").appendChild(el("span", "used-tag", guess));
+        streak += 1; botStreak = 0;
         if (streak > matchBestStreak) matchBestStreak = streak;
         if (streak > state.bestStreak) state.bestStreak = streak;
         if (guess.length > String(state.longestWord || "").length) state.longestWord = guess;
@@ -909,8 +1000,7 @@
         var base = 15 + Math.max(0, guess.length - 4) * 2;
         if (bonusMode === "long6" && guess.length >= 6) base += 8;
         if (bonusMode === "blitz" && sec >= 11) base += 6;
-        var late = sec <= 4;
-        if (late) base += 5;
+        var late = sec <= 4; if (late) base += 5;
         var dmg = Math.min(46, Math.round(base * getMultiplier()));
         dealt += dmg;
 
@@ -921,185 +1011,199 @@
         if (sec <= 2) unlock("late");
 
         eHp = Math.max(0, eHp - dmg);
-        beep(740, 0.09);
-        shakeShell();
+        beep(740, 0.09); shakeStage();
         sendPeer({ type: "hit", word: guess, dmg: dmg });
         syncHud();
-
         var mult = getMultiplier().toFixed(1);
         translateEnTr(guess).then(function (tr) {
-          var trPart = tr ? ' ("' + tr + '")' : "";
-          setStatus('"' + guess + '"' + trPart + " → Rakibe " + dmg + " hasar! (x" + mult + ")" + (late ? " Kıl payı +5!" : ""), "ok");
+          setStatus('"' + guess + '"' + (tr ? ' ("' + tr + '")' : "") + " → " + dmg + " hasar! (x" + mult + ")" + (late ? " Kıl payı +5!" : ""), "ok");
         });
-
         if (eHp <= 0) { endMatch(true); return; }
         nextRound();
       }
 
       function submitWord() {
         if (!active || spinning || checking) return;
-        var rawInput = $("wordInput").value;
-        var guess = norm(rawInput);
-        var need = norm(targetLetter);
-
+        var guess = norm($("wordInput").value), need = norm(targetLetter);
         if (!guess || guess.length < 2) { setStatus("En az 2 harfli bir kelime yaz.", "bad"); return; }
-        if (looksLikeProperNoun(rawInput)) { setStatus("Özel isimler kabul edilmez.", "bad"); return; }
+        if (PROPER_NOUNS[guess]) { setStatus("Özel isimler kabul edilmez.", "bad"); return; }
         if (guess.charAt(0) !== need) { setStatus('Kelime "' + targetLetter + '" harfiyle başlamalı.', "bad"); return; }
         if (guess.indexOf(banLetter) !== -1) { setStatus('Yasaklı harf "' + banLetter.toUpperCase() + '" kullanıldı!', "bad"); return; }
         if (guess.length < minLen()) { setStatus("Bu turda en az " + minLen() + " harfli kelime gerekli.", "bad"); return; }
         if (usedWords[guess]) { setStatus('"' + guess + '" bu maçta zaten kullanıldı.', "bad"); return; }
 
-        checking = true;
-        syncHud();
+        checking = true; syncHud();
         setStatus('"' + guess + '" kontrol ediliyor...', "");
-
         verifyWord(guess).then(function (res) {
           checking = false;
           if (!active) { syncHud(); return; }
-          if (res && res.valid) {
-            acceptWord(guess);
-          } else {
-            streak = 0;
-            syncHud();
-            if (res && res.reason === "proper") setStatus("Özel isimler kabul edilmez.", "bad");
-            else setStatus('"' + guess + '" sözlükte bulunamadı.', "bad");
-          }
+          if (res && res.valid) { acceptWord(guess); return; }
+          if (res && res.reason === "offline") { syncHud(); setStatus("Sözlüğe ulaşılamadı (internet?). Çevrimdışıyken yalnızca yaygın kelimeler çalışır.", "bad"); return; }
+          streak = 0; syncHud();
+          if (res && res.reason === "proper") setStatus('"' + guess + '" özel isim sayıldı, kabul edilmez.', "bad");
+          else setStatus('"' + guess + '" İngilizce sözlükte bulunamadı.', "bad");
         });
       }
 
-      // ---------- Reactions ----------
+      // ---------- Tepkiler ----------
       function showReact(who, e) {
-        var el = $("reactToast");
-        el.textContent = who + ": " + e;
-        el.style.opacity = 1;
-        clearTimeout(reactTimer);
-        reactTimer = setTimeout(function () { el.style.opacity = 0; }, 1800);
+        var n = $("reactToast"); n.textContent = who + ": " + e; n.style.opacity = 1;
+        clearTimeout(reactTimer); reactTimer = setTimeout(function () { n.style.opacity = 0; }, 1800);
       }
-
       function sendReact(e) {
         if (REACTS.indexOf(e) === -1) return;
         showReact("Sen", e);
         if (mpConnected) sendPeer({ type: "react", e: e });
-        else if (active) {
-          setTimeout(function () { showReact("Bot", REACTS[Math.floor(Math.random() * REACTS.length)]); }, 700);
-        }
+        else if (active) setTimeout(function () { showReact("Bot", REACTS[Math.floor(Math.random() * REACTS.length)]); }, 700);
       }
 
-      // ---------- Multiplayer ----------
-      function setupPeer(id, hosting) {
+      // ---------- Çok oyunculu ----------
+      function closePeer() {
         if (peer) { try { peer.destroy(); } catch (e) {} }
-        if (typeof window.Peer === "undefined") {
-          $("mpStatus").textContent = "PeerJS yüklenemedi; Bot Modu aktif.";
-          return;
-        }
+        peer = null; conn = null; mpConnected = false; oppName = "Rakip";
+      }
+      function setupPeer(id, hosting) {
+        closePeer();
+        if (typeof window.Peer === "undefined") { $("mpStatus").textContent = "PeerJS yüklenemedi (internet?). Çok oyunculu çalışmaz."; return; }
         isHost = hosting;
         peer = new window.Peer("wwd-" + id);
         peer.on("open", function () {
-          $("mpStatus").textContent = hosting
-            ? "Oda Kodu: " + id + " (Arkadaşının bağlanması bekleniyor...)"
-            : "Bağlanıyor (" + id + ")...";
+          $("mpStatus").textContent = hosting ? "Oda Kodu: " + id + " — arkadaşının bağlanması bekleniyor..." : "Bağlanıyor (" + id + ")...";
         });
         peer.on("connection", function (c) { conn = c; bindConn(); });
-        peer.on("error", function () {
-          $("mpStatus").textContent = "Bağlantı hatası; farklı kod dene veya Bot Modu'nda kal.";
-        });
+        peer.on("error", function () { $("mpStatus").textContent = "Bağlantı hatası; kodu kontrol et veya yeni oda kur."; });
       }
-
       function bindConn() {
-        clearBotAttack();
         mpConnected = true;
-        $("mpStatus").textContent = "1v1 Bağlandı! Yeni Maç Başlat'a bas. Aynı tohumla aynı harfler gelir.";
+        $("mpStatus").textContent = "Bağlandı! Rakip adı bekleniyor...";
         syncHud();
+        function hello() { sendPeer({ type: "hello", name: state.name }); }
+        if (conn.open) hello(); else conn.on("open", hello);
         conn.on("data", function (msg) {
           if (!msg || !msg.type) return;
-          if (msg.type === "start") startMatch(true, msg);
-          else if (msg.type === "react") { if (REACTS.indexOf(msg.e) !== -1) showReact("Rakip", msg.e); }
+          if (msg.type === "hello") {
+            oppName = cleanName(msg.name) || "Rakip";
+            $("mpStatus").textContent = "Bağlandı: " + oppName + " • Yeni Maç Başlat'a bas.";
+            syncHud();
+          } else if (msg.type === "start") startMatch(true, msg);
+          else if (msg.type === "react") { if (REACTS.indexOf(msg.e) !== -1) showReact(oppName, msg.e); }
           else if (msg.type === "rematch") {
-            oppRematch = true;
-            setStatus("Rakip rövanş istiyor!", "");
+            oppRematch = true; setStatus(oppName + " rövanş istiyor!", "");
             if (myRematch && isHost && !active) startMatch(false);
-          }
-          else if (msg.type === "hit") {
+          } else if (msg.type === "hit") {
             if (!active) return;
             var dmg = Math.max(0, Math.min(60, Number(msg.dmg) || 16));
-            pHp = Math.max(0, pHp - dmg);
-            shakeShell();
-            setStatus('Rakip "' + String(msg.word || "").replace(/[^a-z]/gi, "").slice(0, 20) + '" yazdı! Sen -' + dmg + " HP.", "bad");
+            pHp = Math.max(0, pHp - dmg); shakeStage();
+            setStatus(oppName + ' "' + String(msg.word || "").replace(/[^a-z]/gi, "").slice(0, 20) + '" yazdı! Sen -' + dmg + " HP.", "bad");
             syncHud();
             if (pHp <= 0) endMatch(false);
           }
         });
         conn.on("close", function () {
-          mpConnected = false;
-          $("mpStatus").textContent = "Rakip ayrıldı; Bot Modu'na dönüldü.";
+          var wasActive = active;
+          mpConnected = false; stopTimers();
+          $("mpStatus").textContent = oppName + " ayrıldı. Yeni oda kurabilirsin.";
+          if (wasActive) setStatus("Rakip ayrıldı, maç iptal edildi (puan değişmedi).", "bad");
           syncHud();
-          if (active) scheduleBotAttack();
         });
       }
 
-      // ---------- Events ----------
+      // ---------- Ekranlar ----------
+      function showMenu() {
+        stopTimers(); closePeer();
+        $("game").hidden = true; $("menu").hidden = false;
+        refreshMenu(); renderBoards();
+      }
+      function refreshMenu() {
+        var has = !!state.name;
+        $("nameCard").hidden = has; $("homeCard").hidden = !has;
+        if (has) {
+          var ri = rankInfo();
+          $("helloName").textContent = "Merhaba, " + state.name;
+          $("helloRank").textContent = ri.cur.n + " • " + state.points + " puan • " + state.wins + " galibiyet";
+        }
+      }
+      function enterGame(mode) {
+        playMode = mode; document.body.setAttribute("data-play", mode);
+        stopTimers(); closePeer();
+        $("menu").hidden = true; $("game").hidden = false;
+        $("dailyOpt").disabled = (mode === "multi");
+        if (mode === "multi" && $("modeSel").value === "daily") $("modeSel").value = "classic";
+        $("rematchBtn").style.display = "none";
+        $("usedList").innerHTML = ""; $("hintBox").style.display = "none";
+        pHp = MAX_HP; eHp = MAX_HP; streak = 0; matchHintLeft = 1; series = { me: 0, foe: 0, done: false };
+        $("hubLetter").textContent = "?"; $("timerTxt").textContent = ROUND_SEC + "s";
+        $("mpStatus").textContent = "Oda kur ya da arkadaşının kodunu gir.";
+        setStatus(mode === "solo" ? "Bot seviyesini seç ve maçı başlat. Bot seri yapar, sen vurunca serisi bozulur." :
+                  "Önce oda kur ya da koda katıl. Bağlanınca isimler görünür.", "");
+        syncHud(); renderBoards(); window.scrollTo(0, 0);
+      }
+      function tryName(n) {
+        var c = cleanName(n);
+        if (c.length < 3) { $("nameErr").textContent = "Ad en az 3 karakter olmalı (harf, rakam, _ ve - kullanılabilir)."; return false; }
+        $("nameErr").textContent = "";
+        setName(c); refreshMenu(); renderBoards(); return true;
+      }
+
+      // ---------- Olaylar ----------
+      $("saveNameBtn").addEventListener("click", function () { tryName($("nameInput").value); });
+      $("nameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") tryName($("nameInput").value); });
+      $("guestBtn").addEventListener("click", function () { tryName(guestName()); });
+      $("renameBtn").addEventListener("click", function () {
+        $("nameCard").hidden = false; $("homeCard").hidden = true; $("nameInput").value = state.name;
+        try { $("nameInput").focus(); } catch (e) {}
+      });
+      $("soloCard").addEventListener("click", function () { enterGame("solo"); });
+      $("multiCard").addEventListener("click", function () { enterGame("multi"); });
+      $("menuBtn").addEventListener("click", showMenu);
+      $("refreshMenuBoard").addEventListener("click", renderBoards);
+      $("refreshSideBoard").addEventListener("click", renderBoards);
+
       $("createRoomBtn").addEventListener("click", function () {
         var code = String(Math.floor(100000 + Math.random() * 900000));
-        $("roomCodeInput").value = code;
-        setupPeer(code, true);
+        $("roomCodeInput").value = code; setupPeer(code, true);
       });
-
       $("joinRoomBtn").addEventListener("click", function () {
         var code = String($("roomCodeInput").value || "").trim().toUpperCase();
         if (!code) return;
         setupPeer("g" + Math.floor(1000 + Math.random() * 9000), false);
-        if (peer) {
-          peer.on("open", function () { conn = peer.connect("wwd-" + code); bindConn(); });
-        }
+        if (peer) peer.on("open", function () { conn = peer.connect("wwd-" + code); bindConn(); });
       });
 
-      $("soloModeBtn").addEventListener("click", function () {
-        mpConnected = false;
-        if (peer) { try { peer.destroy(); } catch (e) {} }
-        $("mpStatus").textContent = "Mod: Bot / Solo (Akıllı bot kurala uygun kelime yazıp saldırır)";
-        syncHud();
-        if (active) scheduleBotAttack();
+      $("startBtn").addEventListener("click", function () {
+        if (playMode === "multi" && !mpConnected) { setStatus("Önce oda kur ya da koda katıl.", "bad"); return; }
+        startMatch(false);
       });
-
-      $("startBtn").addEventListener("click", function () { startMatch(false); });
       $("rematchBtn").addEventListener("click", requestRematch);
       $("hitBtn").addEventListener("click", submitWord);
       $("wordInput").addEventListener("keydown", function (e) { if (e.key === "Enter") submitWord(); });
       $("themeBtn").addEventListener("click", function () { document.body.classList.toggle("light"); });
-
+      $("menuThemeBtn").addEventListener("click", function () { document.body.classList.toggle("light"); });
       $("profileBtn").addEventListener("click", function () {
-        var p = $("profilePanel");
-        p.style.display = p.style.display === "block" ? "none" : "block";
-        renderProfile();
+        var pn = $("profilePanel"); pn.style.display = pn.style.display === "block" ? "none" : "block"; renderProfile();
       });
+      $("seriesSel").addEventListener("change", function () { series = { me: 0, foe: 0, done: false }; syncHud(); });
+      $("diffSel").addEventListener("change", syncHud);
 
-      $("seriesSel").addEventListener("change", function () {
-        series = { me: 0, foe: 0, done: false };
-        syncHud();
-      });
-
-      var reactBtns = document.querySelectorAll(".react-btn");
-      for (var rb = 0; rb < reactBtns.length; rb++) {
-        reactBtns[rb].addEventListener("click", function () { sendReact(this.getAttribute("data-e")); });
-      }
+      var rbs = document.querySelectorAll(".react-btn");
+      for (var rb = 0; rb < rbs.length; rb++) rbs[rb].addEventListener("click", function () { sendReact(this.getAttribute("data-e")); });
 
       $("hintBtn").addEventListener("click", function () {
         if (!active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0) return;
-        checking = true;
-        syncHud();
+        checking = true; syncHud();
         fetchHintWord(norm(targetLetter), banLetter, minLen()).then(function (res) {
-          checking = false;
-          matchHintLeft -= 1;
-          state.hintBank -= 1;
+          checking = false; matchHintLeft -= 1; state.hintBank -= 1;
           $("hintBox").style.display = "block";
-          $("hintBox").textContent =
-            "Türkçe anlam ipucu: " + (res && res.tr ? '"' + res.tr + '" • ' : "") + (res ? res.word.length : 5) + " harf";
+          $("hintBox").textContent = "Türkçe anlam ipucu: " + (res && res.tr ? '"' + res.tr + '" • ' : "") + (res ? res.word.length : 5) + " harf";
           syncHud();
         });
       });
 
+      // Başlangıç
       drawWheel(0);
       syncHud();
+      refreshMenu();
+      renderBoards();
     })();
   </script>
 </body>
