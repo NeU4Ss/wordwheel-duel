@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WordWheel Duel</title>
+  <title>Come and Play</title>
   <style>
     :root {
       --bg: #0c1018; --bg-2: #141a26; --card: #1a2230; --card-2: #212b3d; --ink: #f4f1ea; --muted: #9aa4b5;
@@ -24,7 +24,6 @@
         radial-gradient(circle at 90% 90%, rgba(46,196,134,0.16), transparent 42%),
         radial-gradient(circle at 80% 8%, rgba(139,92,246,0.14), transparent 38%),
         linear-gradient(160deg, var(--bg), var(--bg-2));
-      background-attachment: fixed;
     }
     body[data-play="solo"] .mp-only { display: none !important; }
     body[data-play="multi"] .solo-only { display: none !important; }
@@ -102,7 +101,7 @@
       gap: clamp(12px, 1.6vw, 22px); align-items: start;
     }
     @media (max-width: 1150px) { .layout { grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); } .side { grid-column: 1 / -1; } }
-    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .hud { grid-template-columns: 1fr !important; } }
+    @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
 
     .wheel-panel, .side .card, .stage-card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
     .wheel-panel { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px; }
@@ -186,46 +185,249 @@
     .profile-card h3 { margin: 0 0 8px; font-size: 15px; }
     .rankbar { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 6px; }
     .rankbar > div { height: 100%; background: var(--sky); }
+
+    /* ===== v4: hub, futbol, sohbet, görevler, mobil ===== */
+    html { -webkit-text-size-adjust: 100%; }
+    @supports (height: 100dvh) { .screen { min-height: 100dvh; } }
+    .hub-wrap { position: relative; z-index: 1; width: 100%; max-width: 1500px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .hub-wrap.narrow { max-width: 780px; }
+    .hub-head { text-align: center; padding-top: 6px; }
+    .hub-logo { margin: 0; font-size: clamp(40px, 9vw, 88px); line-height: 1; font-weight: 900; letter-spacing: -1px; text-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+    .hub-logo span { color: var(--amber); }
+    .hub-logo em { font-style: normal; color: var(--sky); font-size: 0.6em; }
+    .hub-logo .y { color: var(--emerald); }
+    .hub-logo.small { font-size: clamp(30px, 7vw, 52px); }
+    .hub-tag { margin: 10px 0 0; color: var(--muted); font-weight: 700; font-size: clamp(13px, 2.4vw, 17px); }
+    .hub-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.9fr); gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .hub-grid { grid-template-columns: 1fr; } }
+    .hub-main, .hub-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .tile { text-align: left; padding: 18px; border-radius: 22px; border: 2px solid rgba(255,255,255,0.2); color: #fff; min-height: 170px; display: flex; flex-direction: column; gap: 6px; transition: transform .12s ease; }
+    .tile:hover:not(.t-soon) { transform: translateY(-4px) rotate(-0.4deg); }
+    .tile i { font-style: normal; font-size: 44px; }
+    .tile b { font-size: 20px; }
+    .tile span { font-size: 13px; opacity: 0.92; line-height: 1.35; }
+    .tile u { margin-top: auto; align-self: flex-start; text-decoration: none; background: rgba(255,255,255,0.22); padding: 6px 14px; border-radius: 999px; font-weight: 900; font-size: 13px; }
+    .t-word { background: linear-gradient(150deg, #d9820b, #df4726); }
+    .t-foot { background: linear-gradient(150deg, #1f8f63, #0f766e); }
+    .t-soon { background: linear-gradient(150deg, #3b4458, #252c3b); opacity: 0.7; cursor: default; }
+    .streak { padding: 4px 10px; border-radius: 999px; background: rgba(255,92,56,0.16); color: var(--coral); font-weight: 800; font-size: 12px; margin-left: 6px; }
+    details.panel summary { cursor: pointer; font-weight: 800; }
+    .quest { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 700; align-items: center; }
+    .quest:last-child { border-bottom: 0; }
+    .qbar { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .qbar > div { height: 100%; background: var(--emerald); }
+    pre.rules { white-space: pre-wrap; word-break: break-word; font-size: 11px; padding: 10px; border-radius: 10px; background: rgba(0,0,0,0.25); color: var(--muted); }
+    .lb-row .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); opacity: 0.5; }
+    .lb-row .dot.on { background: var(--emerald); opacity: 1; box-shadow: 0 0 6px var(--emerald); }
+
+    .chat-log { height: 140px; overflow: auto; padding: 8px; border-radius: 12px; background: rgba(0,0,0,0.18); font-size: 13px; display: flex; flex-direction: column; gap: 4px; word-break: break-word; }
+    .chat-row b { color: var(--sky); }
+    .chat-row.me b { color: var(--amber); }
+    .chat-in { display: flex; gap: 6px; margin-top: 8px; }
+    .chat-in input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,0.25); color: var(--ink); font-size: 16px; }
+    .chat-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+    #fgame { display: flex; flex-direction: column; gap: 12px; }
+    .flayout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 340px); gap: clamp(12px, 1.6vw, 22px); align-items: start; }
+    @media (max-width: 900px) { .flayout { grid-template-columns: 1fr; } }
+    .fscore { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; }
+    .fscore .nm { font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fscore .sc { font-size: clamp(36px, 9vw, 60px); font-weight: 900; line-height: 1; }
+    .fmid { text-align: center; font-size: 12px; color: var(--muted); font-weight: 800; }
+    .fmid .tm { font-size: 24px; color: var(--ink); }
+    .clubs { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+    .club { border-radius: 20px; padding: clamp(18px, 5vw, 34px) 10px; text-align: center; color: #fff; font-weight: 900; font-size: clamp(17px, 4.6vw, 28px); background: var(--c, #333); box-shadow: inset 0 -6px 0 rgba(0,0,0,0.22); min-height: 104px; display: grid; place-items: center; word-break: break-word; }
+    .vs { font-size: 24px; font-weight: 900; color: var(--muted); }
+    .cd { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(60px, 18vw, 120px); font-weight: 900; color: var(--amber); background: rgba(0,0,0,0.6); border-radius: 20px; z-index: 3; }
+    .flist { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; margin-top: 8px; }
+    .fitem { padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); font-size: 13px; font-weight: 700; border-left: 4px solid var(--muted); }
+    .fitem.me { border-left-color: var(--emerald); }
+    .fitem.foe { border-left-color: var(--coral); }
+
+    @media (max-width: 760px) {
+      :root { --wheel: 124px; }
+      .screen { padding: 10px; }
+      .topbar { padding: 10px 12px; }
+      .pills { gap: 6px; }
+      .pill { padding: 5px 9px; font-size: 12px; }
+      .mp-bar { padding: 8px 12px; }
+      .mp-controls input, .mp-controls select, .name-row input, .play-row input { font-size: 16px; }
+      button { min-height: 42px; }
+      .react-btn { min-width: 42px; }
+      .wheel-panel { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; padding: 10px 12px; }
+      .wheel-panel .pointer { display: none; }
+      .wheel-panel .wheel-box { grid-row: 1 / span 2; }
+      .wheel-panel #startBtn, .wheel-panel #rematchBtn { grid-column: 2; width: 100% !important; }
+      #winsPill, #matchHintPill { display: none; }
+      .wheel-hub { border-width: 3px; font-size: 22px; }
+      .mode-card { min-height: 120px; padding: 16px; }
+      .tile { min-height: 140px; }
+      .stage-card { padding: 12px; }
+      .panel { padding: 14px; }
+    }
+    @media (pointer: coarse) {
+      .mp-controls input, .mp-controls select, .name-row input, .play-row input, .chat-in input { font-size: 16px; }
+      button { min-height: 42px; }
+    }
   </style>
 </head>
 <body data-play="solo">
 
-  <!-- ============ MENÜ ============ -->
+  <!-- ============ HUB: COME AND PLAY ============ -->
   <main class="screen" id="menu">
     <div class="menu-bg" aria-hidden="true"><div class="disc"></div></div>
-    <div class="menu-wrap">
-      <section>
-        <h1 class="logo">Word<span>Wheel</span> Duel<small>Çarkı çevir, kelimeyi yaz, rakibin canını bitir.</small></h1>
-
-        <div class="panel" id="nameCard" style="margin-top:26px; max-width:560px" hidden>
-          <h2>Oyuncu adın</h2>
-          <div class="name-row">
-            <input id="nameInput" type="text" maxlength="14" placeholder="3-14 karakter (harf, rakam, _ -)" autocomplete="off" />
-            <button class="amber" id="saveNameBtn" type="button">Kaydet ve Gir</button>
+    <div class="hub-wrap">
+      <header class="hub-head">
+        <h1 class="hub-logo"><span>Come</span> <em>and</em> <span class="y">Play</span></h1>
+        <p class="hub-tag">Bir oyun seç, arkadaşına meydan oku, sıralamada yüksel.</p>
+      </header>
+      <div class="hub-grid">
+        <section class="hub-main">
+          <div class="panel" id="nameCard" hidden>
+            <h2>Oyuncu adın</h2>
+            <div class="name-row">
+              <input id="nameInput" type="text" maxlength="14" placeholder="3-14 karakter (harf, rakam, _ -)" autocomplete="off" />
+              <button class="amber" id="saveNameBtn" type="button">Kaydet ve Gir</button>
+            </div>
+            <div style="margin-top:10px"><button class="ghost" id="guestBtn" type="button">Adsız devam et (misafir)</button></div>
+            <p class="err" id="nameErr" role="alert"></p>
           </div>
-          <div style="margin-top:10px"><button class="ghost" id="guestBtn" type="button">Adsız devam et (misafir)</button></div>
-          <p class="err" id="nameErr" role="alert"></p>
-        </div>
 
-        <div id="homeCard" style="margin-top:26px; max-width:720px" hidden>
-          <div class="hello">
-            <div><div class="who" id="helloName">Merhaba</div><div class="cap" id="helloRank"></div></div>
-            <div><button class="ghost sm" id="renameBtn" type="button">Adı değiştir</button> <button class="ghost sm" id="menuThemeBtn" type="button">Tema</button></div>
+          <div id="homeCard" hidden>
+            <div class="hello">
+              <div><div class="who"><span id="helloName">Merhaba</span><span class="streak" id="streakPill"></span></div><div class="cap" id="helloRank"></div></div>
+              <div><button class="ghost sm" id="renameBtn" type="button">Adı değiştir</button> <button class="ghost sm" id="menuThemeBtn" type="button">Tema</button></div>
+            </div>
+            <div class="tiles">
+              <button class="tile t-word" id="tileWord" type="button"><i>🎡</i><b>WordWheel Duel</b><span>Harf çarkı, yasak harfler ve kelime düellosu.</span><u>OYNA</u></button>
+              <button class="tile t-foot" id="tileFoot" type="button"><i>⚽</i><b>3-2-1 Futbol</b><span>İki takımın ortak futbolcusunu ilk bulan puanı alır.</span><u>OYNA</u></button>
+              <div class="tile t-soon"><i>🧩</i><b>Yakında</b><span>Yeni oyunlar geliyor.</span></div>
+            </div>
           </div>
-          <div class="mode-cards">
-            <button class="mode-card solo" id="soloCard" type="button"><i>🤖</i><b>Tek Kişilik</b><span>Botla düello. Kolay'dan Usta'ya dört seviye, merdiven ve günlük meydan okuma.</span></button>
-            <button class="mode-card multi" id="multiCard" type="button"><i>⚔️</i><b>Çok Oyunculu</b><span>Oda kur, kodu arkadaşına ver. İkiniz de aynı harfleri görürsünüz, isimler karşılıklı görünür.</span></button>
-          </div>
-        </div>
-      </section>
 
-      <section class="panel" aria-label="Sıralama">
-        <div class="card-h"><h2 style="margin:0">Sıralama</h2><button class="ghost sm" id="refreshMenuBoard" type="button">Yenile</button></div>
-        <div id="menuBoard"></div>
-        <p class="src" id="menuBoardSrc"></p>
-      </section>
+          <section class="panel" id="questPanel" aria-label="Günlük görevler">
+            <div class="card-h"><h3>Günlük Görevler</h3><span class="src" id="questHint">Hepsini al: +1 ipucu</span></div>
+            <div id="questList"></div>
+          </section>
+
+          <details class="panel">
+            <summary id="achSummary">Başarımlar</summary>
+            <div class="used-list" id="achList" style="margin-top:10px"></div>
+          </details>
+        </section>
+
+        <aside class="hub-side">
+          <section class="panel" aria-label="Sıralama">
+            <div class="card-h"><h2 style="margin:0">Sıralama</h2><button class="ghost sm" id="refreshMenuBoard" type="button">Yenile</button></div>
+            <div id="menuBoard"></div>
+            <p class="src" id="menuBoardSrc"></p>
+          </section>
+
+          <details class="panel" id="srvPanel">
+            <summary>Ortak sıralama ayarı <span class="src" id="dbState"></span></summary>
+            <p class="src">Herkesin aynı sıralamayı canlı görmesi için ücretsiz bir Firebase Realtime Database gerekir:</p>
+            <ol class="src">
+              <li>console.firebase.google.com → proje oluştur → Realtime Database → veritabanı oluştur.</li>
+              <li>Rules sekmesine aşağıdakini yapıştırıp yayınla.</li>
+              <li>Veritabanı adresini aşağıya yazıp Bağla'ya bas.</li>
+              <li>Davet linkini kopyalayıp arkadaşlarına gönder (siteyi bir adreste yayınlamış olman gerekir).</li>
+            </ol>
+            <pre class="rules">{ "rules": { "players": { ".read": true, "$n": { ".write": true, ".validate": "newData.hasChildren(['name','points'])", "points": { ".validate": "newData.isNumber() &amp;&amp; newData.val() &lt;= 100000" } } } } }</pre>
+            <div class="name-row"><input id="dbInput" type="text" placeholder="https://proje-default-rtdb.firebaseio.com" autocomplete="off" /><button class="amber" id="dbConnectBtn" type="button">Bağla</button></div>
+            <div class="name-row" style="margin-top:8px"><button class="ghost sm" id="dbCopyBtn" type="button">Davet linkini kopyala</button><button class="ghost sm" id="dbOffBtn" type="button">Bağlantıyı kaldır</button></div>
+            <p class="err" id="dbMsg" role="status"></p>
+          </details>
+        </aside>
+      </div>
     </div>
   </main>
+
+  <!-- ============ OYUN MENÜSÜ (solo / çok oyunculu) ============ -->
+  <main class="screen" id="gmenu" hidden>
+    <div class="menu-bg" aria-hidden="true"><div class="disc"></div></div>
+    <div class="hub-wrap narrow">
+      <div><button class="ghost" id="gBackBtn" type="button">← Come and Play</button></div>
+      <h1 class="hub-logo small" id="gTitle">WordWheel Duel</h1>
+      <p class="hub-tag" id="gDesc"></p>
+      <div class="mode-cards">
+        <button class="mode-card solo" id="soloCard" type="button"><i>🤖</i><b>Tek Kişilik</b><span id="soloDesc">Botla oyna.</span></button>
+        <button class="mode-card multi" id="multiCard" type="button"><i>⚔️</i><b>Çok Oyunculu</b><span>Oda kur, kodu arkadaşına ver. İsimler karşılıklı görünür, sohbet edebilirsiniz.</span></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ 3-2-1 FUTBOL ============ -->
+  <div class="screen" id="fgame" hidden>
+    <div class="bar-card topbar">
+      <div class="brand"><h1>3-2-1 Futbol</h1><span id="fPlayerTag">-</span></div>
+      <div class="pills">
+        <div class="pill rank" id="fRankPill">Bronz</div>
+        <div class="pill" id="fPointPill">0 puan</div>
+        <div class="pill em" id="fBankPill">İpucu: 1</div>
+        <button class="ghost" id="fMenuBtn" type="button">Ana Menü</button>
+        <button class="ghost" id="fThemeBtn" type="button">Tema</button>
+      </div>
+    </div>
+
+    <div class="bar-card mp-bar mp-only">
+      <div class="mp-controls">
+        <button class="sky" id="fCreateRoomBtn" type="button">Oda Kur</button>
+        <input id="fRoomCode" type="text" maxlength="6" placeholder="ODA KODU" aria-label="Oda kodu" />
+        <button class="ghost" id="fJoinRoomBtn" type="button">Odaya Katıl</button>
+      </div>
+      <div class="mp-status" id="fMpStatus">Oda kur ya da arkadaşının kodunu gir.</div>
+    </div>
+
+    <div class="bar-card mp-bar">
+      <div class="mp-controls">
+        <label>Maç
+          <select id="fTarget"><option value="3">İlk 3 puan</option><option value="5" selected>İlk 5 puan</option><option value="10">İlk 10 puan</option></select>
+        </label>
+        <label>Seviye
+          <select id="fDiff"><option value="easy">Kolay</option><option value="normal" selected>Orta</option><option value="hard">Zor</option><option value="master">Usta</option></select>
+        </label>
+      </div>
+      <div class="mp-controls"><button class="amber" id="fStartBtn" type="button">Maçı Başlat</button></div>
+    </div>
+
+    <div class="flayout">
+      <div class="stage">
+        <div class="stage-card fscore">
+          <div><div class="nm" id="fMeName">SEN</div><div class="sc" id="fMeScore">0</div></div>
+          <div class="fmid"><div id="fTarget2">İlk 5</div><div class="tm" id="fTimer">30s</div><div id="fRoundInfo"></div></div>
+          <div><div class="nm" id="fFoeName">BOT</div><div class="sc" id="fFoeScore">0</div></div>
+        </div>
+        <div class="stage-card">
+          <div class="clubs">
+            <div class="club" id="clubA">?</div><div class="vs">×</div><div class="club" id="clubB">?</div>
+            <div class="cd" id="fCount" hidden>3</div>
+          </div>
+        </div>
+        <div class="play-row">
+          <input id="fInput" type="text" placeholder="İki takımda da oynayan futbolcu..." disabled autocomplete="off" autocapitalize="words" />
+          <button id="fGuessBtn" type="button" disabled style="padding:0 20px">Gönder</button>
+          <button class="emerald" id="fHintBtn" type="button" disabled>İpucu</button>
+        </div>
+        <div class="status" id="fStatus">Ekrandaki iki takımda da forma giymiş bir futbolcu yaz. İlk bulan puanı alır!</div>
+        <div class="mp-controls"><button class="sky" id="fRematchBtn" type="button" style="display:none">Rövanş</button><button class="ghost" id="fShareBtn" type="button" style="display:none">Sonucu Kopyala</button></div>
+        <div class="stage-card"><div class="cap">CEVAP GEÇMİŞİ</div><div class="flist" id="fHistory"></div></div>
+      </div>
+      <aside class="side">
+        <div class="card">
+          <div class="card-h"><h3>Sıralama</h3><button class="ghost sm" id="fRefreshBoard" type="button">Yenile</button></div>
+          <div id="fSideBoard"></div>
+          <p class="src" id="fSideBoardSrc"></p>
+        </div>
+        <div class="card mp-only chatcard">
+          <div class="card-h"><h3>Sohbet</h3></div>
+          <div class="chat-log"></div>
+          <div class="chat-in"><input class="chat-input" type="text" maxlength="100" placeholder="Mesaj yaz..." autocomplete="off" /><button class="sky chat-send" type="button">Gönder</button></div>
+          <div class="chat-chips"><button class="ghost sm chat-chip" type="button" data-t="İyi şanslar!">İyi şanslar!</button><button class="ghost sm chat-chip" type="button" data-t="GG">GG</button><button class="ghost sm chat-chip" type="button" data-t="Rövanş?">Rövanş?</button><button class="ghost sm chat-chip" type="button" data-t="😂">😂</button></div>
+        </div>
+      </aside>
+    </div>
+  </div>
 
   <!-- ============ OYUN ============ -->
   <div class="screen" id="game" hidden>
@@ -334,7 +536,7 @@
         <div class="hint-box" id="hintBox"></div>
 
         <div class="play-row">
-          <input id="wordInput" type="text" placeholder="İngilizce cins isim yaz (büyük/küçük harf fark etmez)" disabled autocomplete="off" />
+          <input id="wordInput" type="text" placeholder="İngilizce cins isim yaz..." disabled autocomplete="off" />
           <button id="hitBtn" type="button" disabled style="padding:0 22px">Saldır</button>
         </div>
 
@@ -350,6 +552,12 @@
         <div class="card">
           <div class="card-h"><h3>Bu maçın kelimeleri</h3></div>
           <div class="used-list" id="usedList"></div>
+        </div>
+        <div class="card mp-only chatcard">
+          <div class="card-h"><h3>Sohbet</h3></div>
+          <div class="chat-log"></div>
+          <div class="chat-in"><input class="chat-input" type="text" maxlength="100" placeholder="Mesaj yaz..." autocomplete="off" /><button class="sky chat-send" type="button">Gönder</button></div>
+          <div class="chat-chips"><button class="ghost sm chat-chip" type="button" data-t="İyi şanslar!">İyi şanslar!</button><button class="ghost sm chat-chip" type="button" data-t="GG">GG</button><button class="ghost sm chat-chip" type="button" data-t="Rövanş?">Rövanş?</button><button class="ghost sm chat-chip" type="button" data-t="😂">😂</button></div>
         </div>
       </aside>
     </div>
@@ -394,12 +602,32 @@
         long8:   ["Kelime Avcısı", "8+ harfli kelime yaz"],
         q:       ["Q Ustası", "Q ile başlayan kelime yaz"],
         late:    ["Son Nefes", "Son 2 saniyede kelime yaz"],
-        win1:    ["İlk Zafer", "İlk maçı kazan"],
-        win10:   ["Usta", "10 galibiyet"],
+        fast:    ["Şimşek", "Turun ilk 3 saniyesinde kelime yaz"],
+        win1:    ["İlk Zafer", "İlk WordWheel maçını kazan"],
+        win10:   ["Usta", "10 WordWheel galibiyeti"],
+        win50:   ["Efsane", "50 WordWheel galibiyeti"],
+        win100:  ["Yüzbaşı", "100 WordWheel galibiyeti"],
+        flawless:["Kusursuz", "Hiç hasar almadan maç kazan"],
+        comeback:["Geri Dönüş", "30 HP veya altındayken maçı kazan"],
         daily:   ["Günün Şampiyonu", "Günlük meydan okumayı kazan"],
         series:  ["Seri Katili", "Best-of-3 serisi kazan"],
         ladder8: ["Zirveye Tırman", "Merdivende 8. tura ulaş"],
-        usta:    ["Usta Avcısı", "Usta botu yen"]
+        usta:    ["Usta Avcısı", "Usta botu yen"],
+        allmodes:["Her Modda", "Klasik, Merdiven ve Günlük modu oyna"],
+        social:  ["Sosyal Kelebek", "İlk çok oyunculu maçını oyna"],
+        chatty:  ["Sohbet Ustası", "Oda sohbetinde mesaj yaz"],
+        login3:  ["Sadık Oyuncu", "3 gün üst üste gir"],
+        login7:  ["Haftalık Seri", "7 gün üst üste gir"],
+        quest5:  ["Görev Avcısı", "5 görev ödülü al"],
+        bothgames:["İki Oyunlu", "Hem WordWheel hem 3-2-1 Futbol oyna"],
+        fgoal:   ["İlk Gol", "Futbolda ilk puanını al"],
+        fstreak3:["Hat-trick", "Futbolda üst üste 3 puan al"],
+        fwin1:   ["Futbol Galibiyeti", "İlk futbol maçını kazan"],
+        fwin10:  ["Teknik Direktör", "10 futbol galibiyeti"],
+        f10:     ["Maraton", "İlk 10 maçını kazan"],
+        fperfect:["Farklı Galibiyet", "Rakip puan alamadan kazan (hedef 5+)"],
+        plat:    ["Platin Oyuncu", "500 puana ulaş"],
+        champ:   ["Şampiyon", "900 puana ulaş"]
       };
 
       var PROPER_NOUNS = {};
@@ -468,7 +696,8 @@
 
       var STORAGE_KEY = "wwd_mp_state_v5", CACHE_KEY = "wwd_mp_cache_v6", PLAYERS_KEY = "wwd_players_v1";
       function defaults() {
-        return { name: "", points: 0, wins: 0, hintBank: 1, losses: 0, bestStreak: 0, longestWord: "", ach: {}, daily: "" };
+        return { name: "", points: 0, wins: 0, hintBank: 1, losses: 0, bestStreak: 0, longestWord: "", ach: {}, daily: "",
+                 dev: "", fw: 0, fl: 0, q: { d: "", p: {}, c: {} }, qc: 0, streakDays: 0, lastDay: "", loginTotal: 0, played: {} };
       }
       var state = defaults(), dictCache = {}, players = {};
       try {
@@ -479,6 +708,8 @@
             var d0 = defaults();
             for (var k in d0) { if (p[k] !== undefined && p[k] !== null) d0[k] = p[k]; }
             if (typeof d0.ach !== "object") d0.ach = {};
+            if (!d0.q || typeof d0.q !== "object") d0.q = { d: "", p: {}, c: {} };
+            if (!d0.played || typeof d0.played !== "object") d0.played = {};
             state = d0;
           }
         }
@@ -494,7 +725,7 @@
       var angle = 0, targetLetter = "E", banLetter = "x", bonusMode = "normal";
       var matchHintLeft = 1, usedWords = {}, matchHistory = [];
       var curMode = "classic", curDiff = "normal", curRng = null, roundNo = 0;
-      var dealt = 0, matchBestStreak = 0, series = { me: 0, foe: 0, done: false };
+      var dealt = 0, matchBestStreak = 0, series = { me: 0, foe: 0, done: false }, hintUsedMatch = false;
       var myRematch = false, oppRematch = false, oppName = "Rakip", playMode = "solo";
       var peer = null, conn = null, isHost = false, mpConnected = false;
 
@@ -529,11 +760,13 @@
           localStorage.setItem(PLAYERS_KEY, JSON.stringify(players));
         } catch (e) {}
       }
+      var audioCtx = null;
       function beep(freq, dur) {
         try {
           var AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
-          var ctx = new AC(), osc = ctx.createOscillator(), g = ctx.createGain();
+          var ctx = audioCtx || (audioCtx = new AC()); if (ctx.state === "suspended") { ctx.resume(); }
+          var osc = ctx.createOscillator(), g = ctx.createGain();
           osc.type = "triangle"; osc.frequency.value = freq; g.gain.value = 0.03;
           osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
         } catch (e) {}
@@ -555,13 +788,16 @@
       function guestName() { return "user" + String(Math.floor(Math.random() * 10000)).padStart(4, "0"); }
       function setName(n) {
         var old = state.name;
-        if (old && old !== n) delete players[old];
+        if (old && old !== n) {
+          delete players[old];
+          if (dbBase()) fetchJson(dbBase() + "/players/" + encodeURIComponent(old) + ".json", 3000, { method: "DELETE" });
+        }
         state.name = n;
         players[n] = myRecord();
         save();
       }
       function myRecord() {
-        return { name: state.name, points: state.points, wins: state.wins, losses: state.losses, best: state.bestStreak, t: Date.now() };
+        return { name: state.name, points: state.points, wins: state.wins, losses: state.losses, best: state.bestStreak, fw: state.fw || 0, o: state.dev, t: Date.now() };
       }
 
       // ---------- Rütbe ----------
@@ -588,7 +824,11 @@
             .catch(function () { return { ok: res.ok, status: res.status, data: null, err: false }; });
         }).catch(function () { if (tid) clearTimeout(tid); return { ok: false, status: 0, data: null, err: true }; });
       }
-      function dbBase() { return String(CONFIG.DB_URL || "").replace(/\/+$/, ""); }
+      function dbBase() {
+        var u = CONFIG.DB_URL;
+        if (!u) { try { u = localStorage.getItem("wwd_db_url") || ""; } catch (e) { u = ""; } }
+        return String(u || "").replace(/\/+$/, "");
+      }
 
       function pushRecord() {
         players[state.name] = myRecord(); save();
@@ -598,34 +838,43 @@
       }
       function localRows() { return Object.keys(players).map(function (k) { return players[k]; }); }
       function loadBoard() {
-        if (!dbBase()) return Promise.resolve({ rows: localRows(), src: "Bu cihazdaki oyuncular (çevrimiçi sıralama için CONFIG.DB_URL ayarla)" });
+        if (!dbBase()) return Promise.resolve({ rows: localRows(), remote: false, src: "Ortak sıralama kapalı: yalnızca bu cihazdaki oyuncular görünüyor (Ortak sıralama ayarı'ndan aç)" });
         return fetchJson(dbBase() + "/players.json", 4000).then(function (r) {
           if (r.ok && r.data && typeof r.data === "object") {
-            return { rows: Object.keys(r.data).map(function (k) { return r.data[k]; }), src: "Çevrimiçi sıralama" };
+            return { rows: Object.keys(r.data).map(function (k) { return r.data[k]; }), remote: true, src: "Canlı ortak sıralama" };
           }
-          if (r.ok && !r.data) return { rows: [], src: "Çevrimiçi sıralama (henüz kayıt yok)" };
-          return { rows: localRows(), src: "Sunucuya ulaşılamadı, yerel sıralama gösteriliyor" };
+          if (r.ok && !r.data) return { rows: [], remote: true, src: "Canlı ortak sıralama (henüz kayıt yok)" };
+          return { rows: localRows(), remote: false, src: "Sunucuya ulaşılamadı, yerel sıralama gösteriliyor" };
         });
       }
+      function isOnline(r) { return typeof r.t === "number" && Date.now() - r.t < 100000; }
       function drawBoard(box, srcEl, res) {
         var rows = res.rows.filter(function (r) { return r && typeof r.name === "string" && typeof r.points === "number"; })
-          .sort(function (a, b) { return b.points - a.points || (b.wins || 0) - (a.wins || 0); }).slice(0, 10);
+          .sort(function (a, b) { return b.points - a.points || (b.wins || 0) - (a.wins || 0); });
         box.textContent = "";
-        if (!rows.length) { box.appendChild(el("div", "src", "Henüz kayıt yok. İlk maçı sen kazan!")); }
-        rows.forEach(function (r, i) {
+        if (!rows.length) box.appendChild(el("div", "src", "Henüz kayıt yok. İlk maçı sen kazan!"));
+        function addRow(r, i) {
           var row = el("div", "lb-row" + (r.name === state.name ? " me" : ""));
           row.appendChild(el("span", "pos", String(i + 1)));
-          row.appendChild(el("span", "nm", String(r.name).slice(0, 14)));
+          var nm = el("span", "nm");
+          if (res.remote) nm.appendChild(el("span", "dot" + (isOnline(r) ? " on" : "")));
+          nm.appendChild(document.createTextNode(String(r.name).slice(0, 14)));
+          row.appendChild(nm);
           row.appendChild(el("span", "tier", RANKS[tierFor(r.points)].n));
           row.appendChild(el("span", "pt", String(Math.round(r.points))));
           box.appendChild(row);
-        });
-        srcEl.textContent = res.src;
+        }
+        rows.slice(0, 10).forEach(addRow);
+        var me = -1; rows.forEach(function (r, i) { if (r.name === state.name) me = i; });
+        if (me >= 10) { box.appendChild(el("div", "src", "…")); addRow(rows[me], me); }
+        var online = res.remote ? rows.filter(isOnline).length : 0;
+        srcEl.textContent = res.src + (res.remote ? " • " + online + " çevrimiçi • " + rows.length + " oyuncu" : "");
       }
       function renderBoards() {
         loadBoard().then(function (res) {
           drawBoard($("menuBoard"), $("menuBoardSrc"), res);
           drawBoard($("sideBoard"), $("sideBoardSrc"), res);
+          drawBoard($("fSideBoard"), $("fSideBoardSrc"), res);
         });
       }
 
@@ -639,7 +888,8 @@
              (ri.next ? ' • Sonraki: ' + ri.next.n + ' (' + ri.next.min + ')' : ' • En üst rütbe!') +
              '<div class="rankbar"><div style="width:' + ri.pct + '%"></div></div></div>';
         h += '<div class="profile-card"><h3>İstatistikler</h3>Galibiyet: ' + state.wins + ' • Mağlubiyet: ' + state.losses +
-             '<br>En iyi seri: ' + state.bestStreak + '<br>En uzun kelime: ' + (state.longestWord || "-") + '</div>';
+             '<br>En iyi seri: ' + state.bestStreak + '<br>En uzun kelime: ' + (state.longestWord || "-") +
+             '<br>Futbol: ' + (state.fw || 0) + ' galibiyet / ' + (state.fl || 0) + ' mağlubiyet</div>';
         h += '<div class="profile-card"><h3>Başarımlar</h3><div class="used-list">';
         for (var id in ACH) {
           if (state.ach[id]) h += '<span class="used-tag got" title="' + ACH[id][1] + '">🏆 ' + ACH[id][0] + '</span>';
@@ -899,6 +1149,18 @@
           if (matchBestStreak >= 5) gain += 5;
         } else if (curMode !== "daily") loss = mpConnected ? 8 : 5;
         state.points = Math.max(0, state.points + gain - loss);
+        checkPointAch(); questAdd("played", 1);
+        if (mpConnected) { questAdd("mp", 1); unlock("social"); }
+        if (won) {
+          questAdd("wwin", 1); if (!hintUsedMatch) questAdd("nohint", 1);
+          if (state.wins >= 50) unlock("win50");
+          if (state.wins >= 100) unlock("win100");
+          if (pHp >= MAX_HP) unlock("flawless");
+          if (pHp <= 30) unlock("comeback");
+        }
+        state.played.word = true; state.played["m_" + curMode] = true;
+        if (state.played.m_classic && state.played.m_ladder && state.played.m_daily) unlock("allmodes");
+        if (state.played.foot) unlock("bothgames");
 
         if (curMode === "daily" && won) {
           if (state.daily !== todayStr()) { state.daily = todayStr(); state.hintBank += 2; unlock("daily"); extra = " Günlük ödül: +2 ipucu!"; }
@@ -927,6 +1189,7 @@
         $("hintBox").style.display = "none";
         roundNo += 1;
         if (curMode === "ladder" && roundNo >= 8) unlock("ladder8");
+        if (curMode === "ladder" && roundNo >= 5) questMax("ladder5", 1);
         updateMinChip();
         sec = curRoundSec();
         $("timerTxt").textContent = sec + "s";
@@ -954,7 +1217,7 @@
           curRng = seededRng(seed);
         } else curRng = null;
 
-        pHp = MAX_HP; eHp = MAX_HP; streak = 0; botStreak = 0; roundNo = 0; dealt = 0; matchBestStreak = 0;
+        pHp = MAX_HP; eHp = MAX_HP; streak = 0; botStreak = 0; roundNo = 0; dealt = 0; matchBestStreak = 0; hintUsedMatch = false;
         active = true; checking = false; spinning = false; matchHintLeft = 1;
         usedWords = {}; matchHistory = []; myRematch = false; oppRematch = false;
         $("rematchBtn").style.display = "none";
@@ -1005,6 +1268,8 @@
         dealt += dmg;
 
         unlock("first");
+        questAdd("words", 1); if (guess.length >= 7) questAdd("long7", 1); questMax("streak", streak);
+        if (sec >= curRoundSec() - 3) unlock("fast");
         if (streak >= 5) unlock("s5");
         if (guess.length >= 8) unlock("long8");
         if (guess.charAt(0) === "q") unlock("q");
@@ -1075,14 +1340,16 @@
       }
       function bindConn() {
         mpConnected = true;
-        $("mpStatus").textContent = "Bağlandı! Rakip adı bekleniyor...";
+        $("mpStatus").textContent = "Bağlandı! Rakip adı bekleniyor..."; chatClear();
         syncHud();
         function hello() { sendPeer({ type: "hello", name: state.name }); }
         if (conn.open) hello(); else conn.on("open", hello);
         conn.on("data", function (msg) {
           if (!msg || !msg.type) return;
+          if (msg.type === "chat") { chatReceive(msg); return; }
+          if (String(msg.type).charAt(0) === "f") { footMsg(msg); return; }
           if (msg.type === "hello") {
-            oppName = cleanName(msg.name) || "Rakip";
+            oppName = cleanName(msg.name) || "Rakip"; fRender();
             $("mpStatus").textContent = "Bağlandı: " + oppName + " • Yeni Maç Başlat'a bas.";
             syncHud();
           } else if (msg.type === "start") startMatch(true, msg);
@@ -1101,7 +1368,7 @@
         });
         conn.on("close", function () {
           var wasActive = active;
-          mpConnected = false; stopTimers();
+          mpConnected = false; stopTimers(); fAbort(oppName + " ayrıldı, maç iptal edildi (puan değişmedi).");
           $("mpStatus").textContent = oppName + " ayrıldı. Yeni oda kurabilirsin.";
           if (wasActive) setStatus("Rakip ayrıldı, maç iptal edildi (puan değişmedi).", "bad");
           syncHud();
@@ -1110,9 +1377,9 @@
 
       // ---------- Ekranlar ----------
       function showMenu() {
-        stopTimers(); closePeer();
-        $("game").hidden = true; $("menu").hidden = false;
-        refreshMenu(); renderBoards();
+        stopTimers(); closePeer(); fAbort();
+        $("game").hidden = true; $("fgame").hidden = true; $("gmenu").hidden = true; $("menu").hidden = false;
+        refreshMenu(); renderBoards(); window.scrollTo(0, 0);
       }
       function refreshMenu() {
         var has = !!state.name;
@@ -1120,13 +1387,15 @@
         if (has) {
           var ri = rankInfo();
           $("helloName").textContent = "Merhaba, " + state.name;
-          $("helloRank").textContent = ri.cur.n + " • " + state.points + " puan • " + state.wins + " galibiyet";
+          $("helloRank").textContent = ri.cur.n + " • " + state.points + " puan • " + (state.wins + (state.fw || 0)) + " galibiyet";
+          $("streakPill").textContent = state.streakDays ? "🔥 " + state.streakDays + " gün" : "";
+          renderQuests(); renderAch();
         }
       }
       function enterGame(mode) {
         playMode = mode; document.body.setAttribute("data-play", mode);
         stopTimers(); closePeer();
-        $("menu").hidden = true; $("game").hidden = false;
+        $("menu").hidden = true; $("gmenu").hidden = true; $("fgame").hidden = true; $("game").hidden = false; fAbort();
         $("dailyOpt").disabled = (mode === "multi");
         if (mode === "multi" && $("modeSel").value === "daily") $("modeSel").value = "classic";
         $("rematchBtn").style.display = "none";
@@ -1138,23 +1407,41 @@
                   "Önce oda kur ya da koda katıl. Bağlanınca isimler görünür.", "");
         syncHud(); renderBoards(); window.scrollTo(0, 0);
       }
+      function claimName(c) {
+        if (!dbBase() || c === state.name) return Promise.resolve(true);
+        return fetchJson(dbBase() + "/players/" + encodeURIComponent(c) + ".json", 3500).then(function (r) {
+          if (r.err) return true;
+          return !(r.ok && r.data && r.data.o && r.data.o !== state.dev);
+        });
+      }
+      function applyName(c) { setName(c); refreshMenu(); renderBoards(); pushRecord().then(renderBoards); }
       function tryName(n) {
         var c = cleanName(n);
-        if (c.length < 3) { $("nameErr").textContent = "Ad en az 3 karakter olmalı (harf, rakam, _ ve - kullanılabilir)."; return false; }
-        $("nameErr").textContent = "";
-        setName(c); refreshMenu(); renderBoards(); return true;
+        if (c.length < 3) { $("nameErr").textContent = "Ad en az 3 karakter olmalı (harf, rakam, _ ve - kullanılabilir)."; return; }
+        $("nameErr").textContent = "Kontrol ediliyor...";
+        claimName(c).then(function (ok) {
+          if (!ok) { $("nameErr").textContent = "Bu ad başkası tarafından kullanılıyor, başka bir ad dene."; return; }
+          $("nameErr").textContent = ""; applyName(c);
+        });
+      }
+      function tryGuest(i) {
+        i = i || 0;
+        var g = guestName();
+        claimName(g).then(function (ok) {
+          if (ok) { $("nameErr").textContent = ""; applyName(g); }
+          else if (i < 6) tryGuest(i + 1);
+          else $("nameErr").textContent = "Misafir adı alınamadı, bir ad yazıp dene.";
+        });
       }
 
       // ---------- Olaylar ----------
       $("saveNameBtn").addEventListener("click", function () { tryName($("nameInput").value); });
       $("nameInput").addEventListener("keydown", function (e) { if (e.key === "Enter") tryName($("nameInput").value); });
-      $("guestBtn").addEventListener("click", function () { tryName(guestName()); });
+      $("guestBtn").addEventListener("click", function () { tryGuest(); });
       $("renameBtn").addEventListener("click", function () {
         $("nameCard").hidden = false; $("homeCard").hidden = true; $("nameInput").value = state.name;
         try { $("nameInput").focus(); } catch (e) {}
       });
-      $("soloCard").addEventListener("click", function () { enterGame("solo"); });
-      $("multiCard").addEventListener("click", function () { enterGame("multi"); });
       $("menuBtn").addEventListener("click", showMenu);
       $("refreshMenuBoard").addEventListener("click", renderBoards);
       $("refreshSideBoard").addEventListener("click", renderBoards);
@@ -1192,12 +1479,600 @@
         if (!active || spinning || checking || matchHintLeft <= 0 || state.hintBank <= 0) return;
         checking = true; syncHud();
         fetchHintWord(norm(targetLetter), banLetter, minLen()).then(function (res) {
-          checking = false; matchHintLeft -= 1; state.hintBank -= 1;
+          checking = false; matchHintLeft -= 1; state.hintBank -= 1; hintUsedMatch = true;
           $("hintBox").style.display = "block";
           $("hintBox").textContent = "Türkçe anlam ipucu: " + (res && res.tr ? '"' + res.tr + '" • ' : "") + (res ? res.word.length : 5) + " harf";
           syncHud();
         });
       });
+
+      // ======================= 3-2-1 FUTBOL =======================
+      var CLUBS = {
+        MUN:["Manchester United","#da291c"], LIV:["Liverpool","#c8102e"], CHE:["Chelsea","#034694"], ARS:["Arsenal","#ef0107"],
+        MCI:["Manchester City","#4a90c2"], TOT:["Tottenham","#132257"], EVE:["Everton","#003399"], NEW:["Newcastle","#2b2b2b"],
+        WHU:["West Ham","#7a263a"], RMA:["Real Madrid","#4b4f9e"], BAR:["Barcelona","#a50044"], ATM:["Atlético Madrid","#cb3524"],
+        VAL:["Valencia","#e87722"], SEV:["Sevilla","#c8102e"], JUV:["Juventus","#2b2b2b"], MIL:["AC Milan","#d40a10"],
+        INT:["Inter","#0068a8"], ROM:["Roma","#8e1f2f"], NAP:["Napoli","#12a0d7"], BAY:["Bayern Münih","#dc052d"],
+        BVB:["Dortmund","#b89a00"], PSG:["Paris Saint-Germain","#004170"], MON:["Monaco","#e2001a"], LYO:["Lyon","#1a3a7a"],
+        MAR:["Marsilya","#1a8fc0"], AJA:["Ajax","#d2122e"], POR:["Porto","#003a8f"], BEN:["Benfica","#e20613"],
+        SCP:["Sporting CP","#00843d"], GS:["Galatasaray","#a90432"], FB:["Fenerbahçe","#0b2a6f"], BJK:["Beşiktaş","#222222"],
+        TS:["Trabzonspor","#7a1230"], BAS:["Başakşehir","#e8630a"]
+      };
+      var PDATA = [
+        "Cristiano Ronaldo|cr7,ronaldo,cristiano|SCP MUN RMA JUV","Lionel Messi|leo messi,messi|BAR PSG","Neymar|neymar jr|BAR PSG",
+        "Zlatan Ibrahimovic|zlatan|AJA JUV INT BAR MIL PSG MUN","Thierry Henry|henry|MON JUV ARS BAR","David Beckham|beckham|MUN RMA MIL PSG",
+        "Kaka|ricardo kaka|MIL RMA","Luis Figo|figo|SCP BAR RMA INT","Ronaldo Nazario|ronaldo,r9,fenomeno|BAR INT RMA MIL",
+        "Samuel Eto'o|etoo,eto o|BAR INT CHE EVE","Didier Drogba|drogba|MAR CHE GS","Wesley Sneijder|sneijder|AJA RMA INT GS",
+        "Arjen Robben|robben|CHE RMA BAY","Robin van Persie|van persie,persie|ARS MUN FB","Emmanuel Adebayor|adebayor|MON ARS MCI RMA TOT BAS",
+        "Carlos Tevez|tevez|WHU MUN MCI JUV","Gonzalo Higuain|higuain|RMA NAP JUV MIL CHE","Alvaro Morata|morata|RMA JUV CHE ATM MIL GS",
+        "Romelu Lukaku|lukaku|CHE EVE MUN INT ROM NAP","Paul Pogba|pogba|MUN JUV","Mesut Ozil|ozil|RMA ARS FB BAS",
+        "Sergio Aguero|kun aguero,aguero|ATM MCI BAR","Gareth Bale|bale|TOT RMA","Luka Modric|modric|TOT RMA MIL",
+        "Eden Hazard|hazard|CHE RMA","Cesc Fabregas|fabregas|ARS BAR CHE MON","Fernando Torres|torres|ATM LIV CHE MIL",
+        "Xabi Alonso|alonso|LIV RMA BAY","Mario Gotze|gotze,goetze|BVB BAY","Robert Lewandowski|lewandowski,lewa|BVB BAY BAR",
+        "Philippe Coutinho|coutinho|INT LIV BAR BAY","Ousmane Dembele|dembele|BVB BAR PSG","Antoine Griezmann|griezmann|ATM BAR",
+        "Kylian Mbappe|mbappe|MON PSG RMA","Zinedine Zidane|zidane,zizou|JUV RMA","Andrea Pirlo|pirlo|INT MIL JUV",
+        "Gianluigi Buffon|buffon,gigi buffon|JUV PSG","Patrick Vieira|vieira|MIL ARS JUV INT MCI","Dani Alves|alves,daniel alves|SEV BAR JUV PSG",
+        "Angel Di Maria|di maria,dimaria|BEN RMA MUN PSG JUV","Edinson Cavani|cavani|NAP PSG MUN VAL","Mario Balotelli|balotelli|INT MCI MIL LIV",
+        "Alexis Sanchez|alexis,sanchez|BAR ARS MUN INT","Radamel Falcao|falcao|POR ATM MON MUN CHE GS","Wayne Rooney|rooney|EVE MUN",
+        "Michael Owen|owen|LIV RMA NEW MUN","Raheem Sterling|sterling|LIV MCI CHE ARS","Harry Kane|kane|TOT BAY",
+        "Jadon Sancho|sancho|BVB MUN CHE","Erling Haaland|haaland|BVB MCI","Kevin De Bruyne|de bruyne,debruyne,kdb|CHE MCI NAP",
+        "Mohamed Salah|salah|CHE ROM LIV","Sadio Mane|mane|LIV BAY","Edin Dzeko|dzeko|MCI ROM INT FB","Mauro Icardi|icardi|INT PSG GS",
+        "Hakan Sukur|sukur|GS INT","Arda Turan|arda|GS ATM BAR BAS","Hakan Calhanoglu|calhanoglu,hakan|MIL INT",
+        "Burak Yilmaz|burak|FB BJK TS GS","Emre Belozoglu|emre|GS INT NEW FB BAS","Cenk Tosun|tosun|BJK EVE FB",
+        "Cengiz Under|under|BAS ROM MAR FB","Mario Gomez|gomez|BAY BJK","Pepe|pepe|POR RMA BJK","Ricardo Quaresma|quaresma|SCP BAR POR INT CHE BJK",
+        "Roberto Carlos|roberto carlos|INT RMA FB","Dirk Kuyt|kuyt|LIV FB","Nani|nani|SCP MUN VAL FB","Diego Costa|costa|ATM CHE",
+        "Thibaut Courtois|courtois|CHE ATM RMA","Sergio Ramos|ramos|SEV RMA PSG","Gerard Pique|pique|MUN BAR","Pedro|pedro rodriguez|BAR CHE ROM",
+        "Juan Mata|mata|VAL CHE MUN","Claude Makelele|makelele|MAR RMA CHE PSG","Michael Ballack|ballack|BAY CHE","Franck Ribery|ribery|GS MAR BAY",
+        "Ruud van Nistelrooy|van nistelrooy,nistelrooy|MUN RMA","Ashley Cole|cole|ARS CHE ROM","Nicolas Anelka|anelka|PSG ARS RMA LIV MCI CHE JUV FB",
+        "Gabriel Batistuta|batistuta,batigol|ROM INT","Ronaldinho|ronaldinho,r10|PSG BAR MIL","Rivaldo|rivaldo|BAR MIL","Clarence Seedorf|seedorf|AJA RMA INT MIL",
+        "Rustu Recber|rustu|FB BAR BJK","Umit Davala|davala|GS MIL","Florent Malouda|malouda|LYO CHE GS","Bafetimbi Gomis|gomis|LYO MAR GS",
+        "Marek Hamsik|hamsik|NAP TS","Alexander Sorloth|sorloth|TS ATM","Edin Visca|visca|BAS TS","Kevin-Prince Boateng|prince boateng,boateng|TOT MIL BAR BJK BVB",
+        "Jerome Boateng|boateng|MCI BAY MIL LYO TOT","Gokhan Inler|inler|NAP BAS BJK","Hamit Altintop|altintop|BAY RMA GS","Nuri Sahin|nuri|BVB RMA LIV",
+        "Ricardo Carvalho|carvalho|POR CHE RMA MON","Deco|deco|POR BAR CHE","James Rodriguez|james,rodriguez|POR MON RMA BAY EVE","Joao Moutinho|moutinho|SCP POR MON",
+        "Bernardo Silva|bernardo|BEN MON MCI","Ruben Dias|dias|BEN MCI","Joao Cancelo|cancelo|VAL INT JUV MCI BAY BAR BEN","Ederson|ederson|BEN MCI",
+        "Bruno Fernandes|bruno fernandes,bruno|SCP MUN","Renato Sanches|renato|BEN BAY PSG ROM","Nuno Mendes|mendes|SCP PSG","Kyle Walker|walker|TOT MCI MIL",
+        "Dele Alli|dele,alli|TOT EVE BJK","Christian Eriksen|eriksen|AJA TOT INT MUN","Matthijs de Ligt|de ligt,deligt|AJA JUV BAY MUN","Frenkie de Jong|de jong,frenkie|AJA BAR",
+        "Donny van de Beek|van de beek|AJA MUN EVE","Hakim Ziyech|ziyech|AJA CHE GS","Davinson Sanchez|davinson|AJA TOT GS","Eric Dier|dier|TOT BAY",
+        "Jorginho|jorginho|NAP CHE ARS","Mateo Kovacic|kovacic|INT RMA CHE MCI","Thiago Alcantara|thiago|BAR BAY LIV","Leroy Sane|sane|MCI BAY GS",
+        "Ilkay Gundogan|gundogan|BVB MCI BAR GS","Victor Moses|moses|CHE LIV WHU FB INT","Kevin Strootman|strootman|ROM MAR","Nemanja Matic|matic|BEN CHE MUN ROM",
+        "David Luiz|luiz|BEN CHE PSG ARS","Gabriel Jesus|jesus|MCI ARS","Declan Rice|rice|WHU ARS","Kai Havertz|havertz|CHE ARS","Mason Mount|mount|CHE MUN",
+        "Casemiro|casemiro|RMA MUN","Marcus Rashford|rashford|MUN BAR","Joao Felix|felix|BEN ATM CHE BAR MIL","Victor Osimhen|osimhen|NAP GS",
+        "Dries Mertens|mertens|NAP GS","Lucas Torreira|torreira|ARS ATM GS","Kerem Akturkoglu|kerem|GS BEN","Tammy Abraham|abraham|CHE ROM MIL BJK",
+        "Ciro Immobile|immobile|JUV BVB SEV BJK","Anderson Talisca|talisca|BEN BJK FB","Wout Weghorst|weghorst|MUN BJK","Rafa Silva|rafa|BEN BJK",
+        "Mario Mandzukic|mandzukic|BAY ATM JUV MIL","Mats Hummels|hummels|BVB BAY ROM","Thiago Silva|silva|MIL PSG CHE",
+        "Pierre-Emerick Aubameyang|aubameyang,auba|BVB ARS BAR CHE MAR","Alexandre Lacazette|lacazette|LYO ARS"
+      ];
+      var PLAYERS = [], FKEY = {}, PBYNAME = {};
+      function fnorm(s) {
+        return String(s || "").toLowerCase().replace(/ı/g, "i").replace(/ø/g, "o").replace(/đ/g, "d").replace(/ł/g, "l")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+      }
+      PDATA.forEach(function (line) {
+        var p = line.split("|");
+        var obj = { name: p[0], clubs: {} };
+        p[2].split(" ").forEach(function (c) { if (CLUBS[c]) obj.clubs[c] = 1; });
+        var keys = {}, full = fnorm(p[0]), w = full.split(" ");
+        keys[full] = 1;
+        if (w.length > 1) keys[w[w.length - 1]] = 1;
+        if (w.length > 2) keys[w.slice(-2).join(" ")] = 1;
+        p[1].split(",").forEach(function (a) { a = fnorm(a); if (a) keys[a] = 1; });
+        Object.keys(keys).forEach(function (k) { if (k.length >= 3) (FKEY[k] = FKEY[k] || []).push(obj); });
+        PLAYERS.push(obj); PBYNAME[obj.name] = obj;
+      });
+      var CLUB_IDS = Object.keys(CLUBS), PAIRS = [];
+      for (var ci = 0; ci < CLUB_IDS.length; ci++) {
+        for (var cj = ci + 1; cj < CLUB_IDS.length; cj++) {
+          (function (a, b) {
+            var common = PLAYERS.filter(function (p) { return p.clubs[a] && p.clubs[b]; });
+            if (common.length) PAIRS.push({ a: a, b: b, common: common });
+          })(CLUB_IDS[ci], CLUB_IDS[cj]);
+        }
+      }
+      var POOL = {
+        easy: PAIRS.filter(function (c) { return c.common.length >= 3; }),
+        normal: PAIRS.filter(function (c) { return c.common.length >= 2; }),
+        hard: PAIRS
+      };
+      var FDIFF = {
+        easy:   { label: "Kolay", pool: "easy",   b0: 18000, b1: 9000, miss: 0.25, win: 10 },
+        normal: { label: "Orta",  pool: "normal", b0: 11000, b1: 8000, miss: 0.12, win: 20 },
+        hard:   { label: "Zor",   pool: "hard",   b0: 7000,  b1: 6000, miss: 0.06, win: 30 },
+        master: { label: "Usta",  pool: "hard",   b0: 4500,  b1: 3500, miss: 0.02, win: 40 }
+      };
+      var FROUND_SEC = 30;
+      var F = { on: false, phase: "idle", target: 5, diff: "normal", seed: "", n: 0, me: 0, foe: 0, awarded: false, round: null,
+                timer: null, rt: FROUND_SEC, botT: null, cdT: null, tmo: null, usedPairs: {}, locked: 0, streak: 0,
+                hintUsed: false, myRematch: false, oppRematch: false };
+
+      function lev(a, b) {
+        var m = a.length, n = b.length, i, j;
+        if (Math.abs(m - n) > 2) return 9;
+        var prev = [], cur;
+        for (j = 0; j <= n; j++) prev[j] = j;
+        for (i = 1; i <= m; i++) {
+          cur = [i];
+          for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+          prev = cur;
+        }
+        return prev[n];
+      }
+
+      function fCheck(guess, round) {
+        var g = fnorm(guess);
+        if (g.length < 3) return { r: "short" };
+        var cands = FKEY[g];
+        if (!cands) {
+          Object.keys(FKEY).forEach(function (k) {
+            var tol = k.length >= 11 ? 2 : (k.length >= 6 ? 1 : 0);
+            if (tol && lev(k, g) <= tol) cands = (cands || []).concat(FKEY[k]);
+          });
+        }
+        if (!cands) return { r: "unknown" };
+        for (var i = 0; i < cands.length; i++) {
+          if (cands[i].clubs[round.a] && cands[i].clubs[round.b]) return { r: "ok", p: cands[i] };
+        }
+        return { r: "wrong", p: cands[0] };
+      }
+
+      function fRound(n) {
+        var rng = seededRng(F.seed + "-r" + n), pool = POOL[FDIFF[F.diff].pool], pick, tries = 0;
+        do { pick = pool[Math.floor(rng() * pool.length)]; tries++; } while (F.usedPairs[pick.a + pick.b] && tries < 30);
+        F.usedPairs[pick.a + pick.b] = 1;
+        var swap = rng() < 0.5;
+        return { a: swap ? pick.b : pick.a, b: swap ? pick.a : pick.b, common: pick.common, shown: pick.common[Math.floor(rng() * pick.common.length)] };
+      }
+
+      function fAuth() { return !mpConnected || isHost; }
+      function setFStatus(msg, kind) { var n = $("fStatus"); n.textContent = msg; n.className = "status" + (kind ? " " + kind : ""); }
+      function fSync() {
+        var ri = rankInfo();
+        $("fPlayerTag").textContent = state.name || "-";
+        $("fRankPill").textContent = ri.cur.n;
+        $("fPointPill").textContent = state.points + " puan";
+        $("fBankPill").textContent = "İpucu: " + state.hintBank;
+      }
+      function fInputs(on) { $("fInput").disabled = !on; $("fGuessBtn").disabled = !on; $("fHintBtn").disabled = !on || F.hintUsed; }
+      function fRender() {
+        fSync();
+        $("fMeName").textContent = state.name || "SEN";
+        $("fFoeName").textContent = mpConnected ? oppName : "BOT · " + FDIFF[$("fDiff").value].label;
+        $("fMeScore").textContent = String(F.me); $("fFoeScore").textContent = String(F.foe);
+        $("fTarget2").textContent = "İlk " + (F.on ? F.target : $("fTarget").value);
+        $("fTimer").textContent = F.rt + "s";
+        $("fRoundInfo").textContent = F.n ? "Tur " + F.n : "";
+      }
+      function fClearTimers() {
+        clearInterval(F.timer); clearTimeout(F.botT); clearTimeout(F.cdT); clearTimeout(F.tmo);
+        $("fCount").hidden = true;
+      }
+      function fAbort(msg) {
+        var was = F.on;
+        fClearTimers(); F.on = false; F.phase = "idle"; fInputs(false);
+        if (was && msg) setFStatus(msg, "bad");
+      }
+
+      function fHist(cls, text) {
+        var box = $("fHistory"), it = el("div", "fitem " + cls, text);
+        box.insertBefore(it, box.firstChild);
+      }
+
+      function fCountdown(cb) {
+        clearTimeout(F.cdT);
+        F.phase = "count"; fInputs(false);
+        $("clubA").textContent = "?"; $("clubB").textContent = "?";
+        $("clubA").style.setProperty("--c", "#333"); $("clubB").style.setProperty("--c", "#333");
+        var steps = ["3", "2", "1", "⚽"], i = 0, box = $("fCount");
+        box.hidden = false;
+        (function tick() {
+          box.textContent = steps[i]; beep(520 + i * 120, 0.06); i++;
+          if (i < steps.length) F.cdT = setTimeout(tick, 650);
+          else F.cdT = setTimeout(function () { box.hidden = true; if (cb) cb(); }, 500);
+        })();
+      }
+
+      function fBeginRound(n) {
+        clearTimeout(F.botT); clearInterval(F.timer); clearTimeout(F.cdT);
+        $("fCount").hidden = true;
+        F.n = n; F.round = fRound(n); F.awarded = false; F.phase = "play"; F.rt = FROUND_SEC; F.hintUsed = false; F.locked = 0;
+        var r = F.round;
+        $("clubA").textContent = CLUBS[r.a][0]; $("clubA").style.setProperty("--c", CLUBS[r.a][1]);
+        $("clubB").textContent = CLUBS[r.b][0]; $("clubB").style.setProperty("--c", CLUBS[r.b][1]);
+        $("fInput").value = "";
+        fInputs(true); fRender();
+        setFStatus("Tur " + n + ": iki takımda da oynayan bir futbolcu yaz!", "");
+        try { $("fInput").focus(); } catch (e) {}
+        F.timer = setInterval(function () {
+          if (F.phase !== "play") return;
+          F.rt = Math.max(0, F.rt - 1); fRender();
+          if (F.rt <= 0 && fAuth()) fTimeout();
+        }, 1000);
+        if (!mpConnected) {
+          var cfg = FDIFF[F.diff];
+          if (Math.random() >= cfg.miss) {
+            F.botT = setTimeout(function () {
+              if (F.phase === "play" && !F.awarded) fAward("foe", r.common[Math.floor(Math.random() * r.common.length)], false);
+            }, cfg.b0 + Math.random() * cfg.b1);
+          }
+        }
+      }
+
+      function fNext() {
+        if (!F.on) return;
+        var n = F.n + 1;
+        fBeginRound(n);
+        if (mpConnected && isHost) sendPeer({ type: "fround", n: n });
+      }
+
+      function fAward(who, player, broadcast) {
+        if (F.awarded || !F.on) return;
+        F.awarded = true; F.phase = "reveal"; clearTimeout(F.botT); clearInterval(F.timer); fInputs(false);
+        var round = F.round, pname = player && player.name ? player.name : "?";
+        if (who === "me") { F.me++; F.streak++; } else { F.foe++; F.streak = 0; }
+        var foeLabel = mpConnected ? oppName : "Bot";
+        fHist(who === "me" ? "me" : "foe", "Tur " + F.n + " • " + CLUBS[round.a][0] + " × " + CLUBS[round.b][0] + " → " + pname + " (" + (who === "me" ? "Sen" : foeLabel) + ")");
+        setFStatus((who === "me" ? "✅ Puan senin! " : "❌ Puan " + foeLabel + "'in! ") + pname + " — " + CLUBS[round.a][0] + " & " + CLUBS[round.b][0], who === "me" ? "ok" : "bad");
+        if (who === "me") { questAdd("fcorrect", 1); unlock("fgoal"); if (F.streak >= 3) unlock("fstreak3"); beep(740, 0.09); }
+        else beep(300, 0.12);
+        if (broadcast && mpConnected && isHost) sendPeer({ type: "fpoint", n: F.n, who: who === "me" ? "host" : "guest", name: pname });
+        fRender();
+        if (F.me >= F.target || F.foe >= F.target) F.tmo = setTimeout(fEnd, 1600);
+        else if (fAuth()) F.tmo = setTimeout(fNext, 2300);
+      }
+
+      function fTimeout() {
+        if (F.awarded || F.phase !== "play" || !F.on) return;
+        F.awarded = true; F.phase = "reveal"; clearTimeout(F.botT); clearInterval(F.timer); fInputs(false); F.streak = 0;
+        var ans = F.round.shown.name;
+        fHist("", "Tur " + F.n + " • " + CLUBS[F.round.a][0] + " × " + CLUBS[F.round.b][0] + " → kimse bulamadı (örnek: " + ans + ")");
+        setFStatus("⏱ Süre doldu! Örnek cevap: " + ans, "");
+        if (mpConnected && isHost) sendPeer({ type: "ftimeout", n: F.n, name: ans });
+        if (fAuth()) F.tmo = setTimeout(fNext, 2300);
+      }
+
+      function fEnd() {
+        if (!F.on) return;
+        fClearTimers(); F.on = false; F.phase = "over"; fInputs(false);
+        var won = F.me > F.foe, scale = F.target === 3 ? 0.6 : F.target === 10 ? 1.6 : 1, gain = 0, loss = 0;
+        if (won) {
+          gain = Math.round((mpConnected ? 30 : FDIFF[F.diff].win) * scale);
+          if (F.foe === 0 && F.target >= 5) gain += 5;
+          state.fw = (state.fw || 0) + 1; state.hintBank += 1;
+          questAdd("fwin", 1); unlock("fwin1");
+          if (state.fw >= 10) unlock("fwin10");
+          if (F.target === 10) unlock("f10");
+          if (F.foe === 0 && F.target >= 5) unlock("fperfect");
+        } else { loss = Math.round((mpConnected ? 8 : 5) * scale); state.fl = (state.fl || 0) + 1; }
+        state.points = Math.max(0, state.points + gain - loss);
+        checkPointAch(); save();
+        setFStatus((won ? "🏆 Maçı kazandın! +" + gain + " puan, +1 ipucu." : "Maçı " + (mpConnected ? oppName : "bot") + " kazandı. -" + loss + " puan.") + " Skor: " + F.me + "-" + F.foe, won ? "ok" : "bad");
+        $("fRematchBtn").style.display = ""; $("fShareBtn").style.display = "";
+        fRender();
+        pushRecord().then(renderBoards);
+      }
+
+      function fStart(remote, cfg) {
+        fClearTimers();
+        F.target = remote && cfg ? Number(cfg.target) : Number($("fTarget").value);
+        if ([3, 5, 10].indexOf(F.target) === -1) F.target = 5;
+        F.diff = remote && cfg && FDIFF[cfg.diff] ? cfg.diff : $("fDiff").value;
+        F.seed = remote && cfg && cfg.seed ? String(cfg.seed) : String(Math.random()).slice(2);
+        if (remote && cfg) { $("fTarget").value = String(F.target); $("fDiff").value = F.diff; }
+        F.on = true; F.n = 0; F.me = 0; F.foe = 0; F.streak = 0; F.usedPairs = {}; F.rt = FROUND_SEC; F.awarded = false;
+        F.myRematch = false; F.oppRematch = false;
+        $("fHistory").textContent = ""; $("fRematchBtn").style.display = "none"; $("fShareBtn").style.display = "none";
+        state.played.foot = true; if (state.played.word) unlock("bothgames");
+        questAdd("played", 1);
+        if (mpConnected) { questAdd("mp", 1); unlock("social"); }
+        fRender();
+        setFStatus("Hazır ol! Maç başlıyor...", "");
+        if (!remote && mpConnected) sendPeer({ type: "fstart", target: F.target, diff: F.diff, seed: F.seed });
+        fCountdown(function () {
+          if (fAuth()) { fBeginRound(1); if (mpConnected) sendPeer({ type: "fround", n: 1 }); }
+        });
+      }
+
+      function fSubmit() {
+        if (!F.on || F.phase !== "play") return;
+        if (Date.now() < F.locked) { setFStatus("Çok hızlı! Bir an bekle.", "bad"); return; }
+        var res = fCheck($("fInput").value, F.round);
+        if (res.r === "ok") {
+          $("fInput").value = "";
+          if (fAuth()) fAward("me", res.p, true);
+          else { F.phase = "wait"; sendPeer({ type: "fclaim", n: F.n, name: res.p.name }); setFStatus("Cevap gönderildi, kontrol ediliyor...", ""); }
+          return;
+        }
+        F.streak = 0; F.locked = Date.now() + 1200;
+        if (res.r === "short") setFStatus("En az 3 harf yaz.", "bad");
+        else if (res.r === "unknown") setFStatus("Bu isimde bir oyuncu bulunamadı. (Veritabanımda yoksa kabul edilmez; başka bir oyuncu dene.)", "bad");
+        else setFStatus(res.p.name + " bu iki takımda birden forma giymedi.", "bad");
+      }
+
+      function fHint() {
+        if (F.phase !== "play" || F.hintUsed) return;
+        if (state.hintBank <= 0) { setFStatus("İpucu stoğun bitti.", "bad"); return; }
+        state.hintBank -= 1; F.hintUsed = true; $("fHintBtn").disabled = true;
+        var nm = F.round.shown.name.split(" ");
+        setFStatus("İpucu: " + nm.map(function (w) { return w.charAt(0) + "."; }).join(" ") + " • soyadı " + nm[nm.length - 1].length + " harf (olası cevaplardan biri)", "ok");
+        save(); fSync();
+      }
+
+      function fShare() {
+        var txt = "Come and Play • 3-2-1 Futbol\n" + (state.name || "Ben") + " " + F.me + "-" + F.foe + " " + (mpConnected ? oppName : "Bot") + " (ilk " + F.target + ")";
+        var done = function () { toast("Sonuç kopyalandı"); };
+        try { navigator.clipboard.writeText(txt).then(done, function () { toast("Kopyalanamadı"); }); } catch (e) { toast("Kopyalanamadı"); }
+      }
+
+      function fRematch() {
+        if (F.on) return;
+        if (!mpConnected) { fStart(false); return; }
+        F.myRematch = true; sendPeer({ type: "frematch" });
+        setFStatus("Rövanş isteği gönderildi, " + oppName + " bekleniyor...", "");
+        if (F.oppRematch && isHost) fStart(false);
+      }
+
+      function footMsg(msg) {
+        var t = msg.type;
+        if (t === "fstart") { if (!isHost) fStart(true, msg); }
+        else if (t === "fround") { if (!isHost && F.on) { clearTimeout(F.cdT); fBeginRound(Math.max(1, Number(msg.n) || 1)); } }
+        else if (t === "fclaim") {
+          if (!isHost || !F.on) return;
+          if (Number(msg.n) !== F.n || F.awarded || F.phase !== "play") { sendPeer({ type: "freject", n: msg.n }); return; }
+          var res = fCheck(String(msg.name || ""), F.round);
+          if (res.r === "ok") fAward("foe", res.p, true); else sendPeer({ type: "freject", n: msg.n });
+        }
+        else if (t === "fpoint") {
+          if (isHost || !F.on || F.awarded || Number(msg.n) !== F.n) return;
+          fAward(msg.who === "host" ? "foe" : "me", PBYNAME[msg.name] || { name: String(msg.name || "?").slice(0, 40) }, false);
+        }
+        else if (t === "freject") { if (F.phase === "wait") { F.phase = "play"; setFStatus("Cevap kabul edilmedi, devam et!", "bad"); } }
+        else if (t === "ftimeout") {
+          if (isHost || !F.on || F.awarded || Number(msg.n) !== F.n) return;
+          F.awarded = true; F.phase = "reveal"; clearInterval(F.timer); fInputs(false); F.streak = 0;
+          var nm = String(msg.name || "?").slice(0, 40);
+          fHist("", "Tur " + F.n + " • kimse bulamadı (örnek: " + nm + ")");
+          setFStatus("⏱ Süre doldu! Örnek cevap: " + nm, "");
+        }
+        else if (t === "frematch") {
+          F.oppRematch = true; setFStatus(oppName + " rövanş istiyor!", "");
+          if (F.myRematch && isHost && !F.on) fStart(false);
+        }
+      }
+
+      function enterFoot(mode) {
+        playMode = mode; document.body.setAttribute("data-play", mode);
+        stopTimers(); closePeer(); fAbort();
+        $("menu").hidden = true; $("gmenu").hidden = true; $("game").hidden = true; $("fgame").hidden = false;
+        $("fMpStatus").textContent = "Oda kur ya da arkadaşının kodunu gir.";
+        F.n = 0; F.me = 0; F.foe = 0; F.rt = FROUND_SEC; F.phase = "idle";
+        $("clubA").textContent = "?"; $("clubB").textContent = "?";
+        $("clubA").style.setProperty("--c", "#333"); $("clubB").style.setProperty("--c", "#333");
+        $("fHistory").textContent = ""; $("fRematchBtn").style.display = "none"; $("fShareBtn").style.display = "none";
+        fInputs(false); fRender(); renderBoards(); window.scrollTo(0, 0);
+        setFStatus(mode === "solo" ? "Hedefi ve seviyeyi seç, maçı başlat. Botu geç!" : "Önce oda kur ya da koda katıl. Maçı oda kurucusu başlatır.", "");
+      }
+
+      // ======================= GÖREVLER / GİRİŞ SERİSİ =======================
+      var QPOOL = [
+        { id: "wwin2", key: "wwin", n: 2, r: 15, t: "WordWheel'de 2 maç kazan" },
+        { id: "words15", key: "words", n: 15, r: 10, t: "WordWheel'de 15 kelime yaz" },
+        { id: "long7", key: "long7", n: 2, r: 15, t: "7+ harfli 2 kelime yaz" },
+        { id: "streak4", key: "streak", n: 4, r: 15, t: "WordWheel'de 4'lük seri yap" },
+        { id: "fcorrect5", key: "fcorrect", n: 5, r: 15, t: "Futbolda 5 doğru cevap ver" },
+        { id: "fwin", key: "fwin", n: 1, r: 20, t: "3-2-1 Futbol maçı kazan" },
+        { id: "mp1", key: "mp", n: 1, r: 20, t: "1 çok oyunculu maç oyna" },
+        { id: "nohint", key: "nohint", n: 1, r: 15, t: "İpucu kullanmadan WordWheel maçı kazan" },
+        { id: "played3", key: "played", n: 3, r: 10, t: "Herhangi 3 maç oyna" },
+        { id: "ladder5", key: "ladder5", n: 1, r: 15, t: "Merdiven modunda 5. tura ulaş" }
+      ];
+      function ensureQuests() {
+        if (!state.q || state.q.d !== todayStr()) state.q = { d: todayStr(), p: {}, c: {} };
+      }
+      function todaysQuests() {
+        ensureQuests();
+        var rng = seededRng("q-" + todayStr()), idx = QPOOL.map(function (_, i) { return i; });
+        for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+        return idx.slice(0, 3).map(function (i) { return QPOOL[i]; });
+      }
+      function questNotify(key, before) {
+        todaysQuests().forEach(function (q) {
+          if (q.key === key && before < q.n && (state.q.p[key] || 0) >= q.n) toast("✅ Görev tamamlandı: " + q.t);
+        });
+        save(); renderQuests();
+      }
+      function questAdd(key, n) { ensureQuests(); var b = state.q.p[key] || 0; state.q.p[key] = b + (n || 1); questNotify(key, b); }
+      function questMax(key, v) { ensureQuests(); var b = state.q.p[key] || 0; if (v > b) { state.q.p[key] = v; questNotify(key, b); } }
+      function refreshPills() { syncHud(); fSync(); refreshMenu(); }
+      function claimQuest(id) {
+        ensureQuests();
+        var q = QPOOL.filter(function (x) { return x.id === id; })[0];
+        if (!q || state.q.c[id] || (state.q.p[q.key] || 0) < q.n) return;
+        state.q.c[id] = 1; state.qc = (state.qc || 0) + 1; state.points += q.r;
+        toast("🎁 +" + q.r + " puan");
+        var all = todaysQuests().every(function (x) { return state.q.c[x.id]; });
+        if (all) { state.hintBank += 1; toast("🎉 Tüm görevler tamam: +1 ipucu"); }
+        if (state.qc >= 5) unlock("quest5");
+        checkPointAch(); save(); renderQuests(); refreshPills(); pushRecord().then(renderBoards);
+      }
+      function renderQuests() {
+        var box = $("questList"); if (!box) return;
+        ensureQuests(); box.textContent = "";
+        todaysQuests().forEach(function (q) {
+          var p = Math.min(q.n, state.q.p[q.key] || 0), done = p >= q.n, claimed = !!state.q.c[q.id];
+          var row = el("div", "quest");
+          row.appendChild(el("span", "", q.t + " (" + p + "/" + q.n + ")"));
+          var b = el("button", claimed ? "ghost sm" : (done ? "amber sm" : "ghost sm"), claimed ? "Alındı ✓" : (done ? "Al +" + q.r : "+" + q.r));
+          b.type = "button"; b.disabled = claimed || !done;
+          b.addEventListener("click", function () { claimQuest(q.id); });
+          row.appendChild(b);
+          var bar = el("div", "qbar"), fill = document.createElement("div");
+          fill.style.width = Math.round((p / q.n) * 100) + "%"; bar.appendChild(fill); row.appendChild(bar);
+          box.appendChild(row);
+        });
+      }
+      function renderAch() {
+        var box = $("achList"); if (!box) return;
+        box.textContent = ""; var total = 0, got = 0;
+        for (var id in ACH) {
+          total++; var ok = !!state.ach[id]; if (ok) got++;
+          var tag = el("span", "used-tag" + (ok ? " got" : ""), (ok ? "🏆 " : "🔒 ") + ACH[id][0] + (ok ? "" : " — " + ACH[id][1]));
+          tag.title = ACH[id][1]; box.appendChild(tag);
+        }
+        $("achSummary").textContent = "Başarımlar (" + got + "/" + total + ")";
+      }
+      function checkPointAch() { if (state.points >= 500) unlock("plat"); if (state.points >= 900) unlock("champ"); }
+      function bootLogin() {
+        var t = todayStr();
+        if (state.lastDay === t) return;
+        var y = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+        state.streakDays = state.lastDay === y ? (state.streakDays || 0) + 1 : 1;
+        state.lastDay = t; state.loginTotal = (state.loginTotal || 0) + 1;
+        var bonus = state.streakDays >= 7 ? 2 : 1;
+        state.hintBank += bonus; save();
+        setTimeout(function () { toast("🔥 Giriş serisi: " + state.streakDays + " gün • +" + bonus + " ipucu"); }, 700);
+        if (state.streakDays >= 3) unlock("login3");
+        if (state.streakDays >= 7) unlock("login7");
+      }
+
+      // ======================= SOHBET =======================
+      var lastChat = 0;
+      function cleanChat(s) { return String(s || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 100); }
+      function chatAppend(who, text, mine) {
+        var logs = document.querySelectorAll(".chat-log");
+        for (var i = 0; i < logs.length; i++) {
+          var row = el("div", "chat-row" + (mine ? " me" : ""));
+          row.appendChild(el("b", "", who + ": ")); row.appendChild(el("span", "", text));
+          logs[i].appendChild(row);
+          while (logs[i].children.length > 40) logs[i].removeChild(logs[i].firstChild);
+          logs[i].scrollTop = logs[i].scrollHeight;
+        }
+      }
+      function chatClear() { var logs = document.querySelectorAll(".chat-log"); for (var i = 0; i < logs.length; i++) logs[i].textContent = ""; }
+      function chatSend(text) {
+        text = cleanChat(text);
+        if (!text || !mpConnected) return;
+        var now = Date.now(); if (now - lastChat < 800) return; lastChat = now;
+        sendPeer({ type: "chat", text: text }); chatAppend(state.name || "Ben", text, true); unlock("chatty");
+      }
+      function chatReceive(msg) { var t = cleanChat(msg.text); if (t) chatAppend(oppName, t, false); }
+
+      // ======================= SUNUCU (ORTAK SIRALAMA) AYARI =======================
+      var DB_RE = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.(firebaseio\.com|firebasedatabase\.app)$/;
+      function syncDbUi() {
+        var b = dbBase();
+        $("dbState").textContent = b ? "• Açık" : "• Kapalı";
+        if (b) $("dbInput").value = b;
+        $("dbOffBtn").hidden = !b || !!CONFIG.DB_URL; $("dbCopyBtn").hidden = !b;
+      }
+      function dbMsg(t, ok) { var n = $("dbMsg"); n.textContent = t; n.style.color = ok ? "var(--emerald)" : "var(--coral)"; }
+      $("dbConnectBtn").addEventListener("click", function () {
+        var u = String($("dbInput").value || "").trim().replace(/\/+$/, "");
+        if (!DB_RE.test(u)) { dbMsg("Adres https://....firebaseio.com veya ....firebasedatabase.app biçiminde olmalı.", false); return; }
+        dbMsg("Bağlanıyor...", true);
+        fetchJson(u + "/players.json", 4500).then(function (r) {
+          if (r.ok) {
+            try { localStorage.setItem("wwd_db_url", u); } catch (e) {}
+            dbMsg("Bağlandı! Sıralama artık ortak.", true); syncDbUi();
+            if (state.name) pushRecord().then(renderBoards); else renderBoards();
+          } else if (r.status === 401 || r.status === 403) dbMsg("İzin yok: Firebase Rules'ı yukarıdaki gibi ayarla.", false);
+          else dbMsg("Sunucuya ulaşılamadı. Adresi kontrol et.", false);
+        });
+      });
+      $("dbOffBtn").addEventListener("click", function () {
+        try { localStorage.removeItem("wwd_db_url"); } catch (e) {}
+        dbMsg("Bağlantı kaldırıldı.", true); $("dbInput").value = ""; syncDbUi(); renderBoards();
+      });
+      $("dbCopyBtn").addEventListener("click", function () {
+        var link = location.href.split("?")[0].split("#")[0] + "?db=" + encodeURIComponent(dbBase());
+        try { navigator.clipboard.writeText(link).then(function () { toast("Davet linki kopyalandı"); }, function () { toast("Kopyalanamadı"); }); } catch (e) { toast("Kopyalanamadı"); }
+      });
+
+      // ======================= NAVİGASYON =======================
+      var curGame = "word";
+      var GINFO = {
+        word: { title: "WordWheel Duel", desc: "Çarkı çevir, yasak harfe dikkat et, kelimeyle rakibin canını bitir.", solo: "Botla düello. Kolay'dan Usta'ya dört seviye, merdiven ve günlük meydan okuma." },
+        foot: { title: "3-2-1 Futbol", desc: "İki takım gelir, ikisinde de oynamış bir futbolcu bul. İlk bulan puanı alır.", solo: "Botla yarış. İlk 3, 5 veya 10 puana ulaşan kazanır." }
+      };
+      function showGmenu(g) {
+        curGame = g;
+        $("gTitle").textContent = GINFO[g].title; $("gDesc").textContent = GINFO[g].desc; $("soloDesc").textContent = GINFO[g].solo;
+        $("menu").hidden = true; $("gmenu").hidden = false; window.scrollTo(0, 0);
+      }
+      $("tileWord").addEventListener("click", function () { showGmenu("word"); });
+      $("tileFoot").addEventListener("click", function () { showGmenu("foot"); });
+      $("gBackBtn").addEventListener("click", showMenu);
+      $("soloCard").addEventListener("click", function () { if (curGame === "word") enterGame("solo"); else enterFoot("solo"); });
+      $("multiCard").addEventListener("click", function () { if (curGame === "word") enterGame("multi"); else enterFoot("multi"); });
+      $("fMenuBtn").addEventListener("click", showMenu);
+      $("fThemeBtn").addEventListener("click", function () { document.body.classList.toggle("light"); });
+      $("fRefreshBoard").addEventListener("click", renderBoards);
+
+      // Futbol: oda ve oyun kontrolleri
+      $("fCreateRoomBtn").addEventListener("click", function () {
+        var code = String(Math.floor(100000 + Math.random() * 900000));
+        $("fRoomCode").value = code; setupPeer(code, true);
+      });
+      $("fJoinRoomBtn").addEventListener("click", function () {
+        var code = String($("fRoomCode").value || "").trim().toUpperCase();
+        if (!code) return;
+        setupPeer("g" + Math.floor(1000 + Math.random() * 9000), false);
+        if (peer) peer.on("open", function () { conn = peer.connect("wwd-" + code); bindConn(); });
+      });
+      $("fStartBtn").addEventListener("click", function () {
+        if (playMode === "multi") {
+          if (!mpConnected) { setFStatus("Önce oda kur ya da koda katıl.", "bad"); return; }
+          if (!isHost) { setFStatus("Maçı oda kurucusu başlatır.", "bad"); return; }
+        }
+        fStart(false);
+      });
+      $("fGuessBtn").addEventListener("click", fSubmit);
+      $("fInput").addEventListener("keydown", function (e) { if (e.key === "Enter") fSubmit(); });
+      $("fHintBtn").addEventListener("click", fHint);
+      $("fRematchBtn").addEventListener("click", fRematch);
+      $("fShareBtn").addEventListener("click", fShare);
+
+      // Sohbet bağlamaları
+      var chatSends = document.querySelectorAll(".chat-send");
+      for (var cs = 0; cs < chatSends.length; cs++) {
+        chatSends[cs].addEventListener("click", function () {
+          var inp = this.parentNode.querySelector(".chat-input"); chatSend(inp.value); inp.value = "";
+        });
+      }
+      var chatInputs = document.querySelectorAll(".chat-input");
+      for (var ck = 0; ck < chatInputs.length; ck++) {
+        chatInputs[ck].addEventListener("keydown", function (e) { if (e.key === "Enter") { chatSend(this.value); this.value = ""; } });
+      }
+      var chatChips = document.querySelectorAll(".chat-chip");
+      for (var cc = 0; cc < chatChips.length; cc++) chatChips[cc].addEventListener("click", function () { chatSend(this.getAttribute("data-t")); });
+
+      // Sekme/oyun dışı canlı yenileme ve çevrimiçi sinyali
+      setInterval(function () { if (!document.hidden && dbBase() && state.name) pushRecord(); }, 45000);
+      setInterval(function () { if (!document.hidden) renderBoards(); }, 8000);
+      document.addEventListener("visibilitychange", function () { if (!document.hidden) renderBoards(); });
+
+      // Test kancaları (yalnızca ?test=1 ile)
+      if (/[?&]test=1/.test(location.search)) {
+        window.__T = {
+          state: function () { return state; }, F: function () { return F; },
+          target: function () { return targetLetter; }, ban: function () { return banLetter; },
+          verify: verifyWord, fcheck: fCheck, pairs: function () { return PAIRS.length; },
+          pools: function () { return { easy: POOL.easy.length, normal: POOL.normal.length, hard: POOL.hard.length, players: PLAYERS.length }; },
+          botBank: function () { return BOT_BANK; }, mp: function () { return { mpConnected: mpConnected, isHost: isHost, oppName: oppName }; },
+          answers: function () { return F.round ? F.round.common.map(function (p) { return p.name; }) : []; }
+        };
+      }
+
+      // Açılış
+      if (!state.dev) state.dev = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      if (!state.played || typeof state.played !== "object") state.played = {};
+      try {
+        var dbm = /[?&]db=([^&]+)/.exec(location.search);
+        if (dbm) { var du = decodeURIComponent(dbm[1]).replace(/\/+$/, ""); if (DB_RE.test(du)) localStorage.setItem("wwd_db_url", du); }
+      } catch (e) {}
+      bootLogin(); syncDbUi(); renderQuests(); renderAch(); fSync();
+      try {
+        new MutationObserver(function () { $("fMpStatus").textContent = $("mpStatus").textContent; })
+          .observe($("mpStatus"), { childList: true, characterData: true, subtree: true });
+      } catch (e) {}
 
       // Başlangıç
       drawWheel(0);
